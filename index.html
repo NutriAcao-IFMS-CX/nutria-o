@@ -168,7 +168,7 @@
             <span class="font-extrabold text-base sm:text-lg tracking-tight leading-none">NutriAção Avalia</span>
             <span id="cloud-status-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/20 text-emerald-100">
               <span id="cloud-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-              <span id="cloud-text">Modo Local</span>
+              <span id="cloud-text">Conectando...</span>
             </span>
           </div>
           <p class="text-[11px] text-emerald-100 mt-0.5">IFMS • Campus Coxim • Alimentação Escolar</p>
@@ -606,16 +606,15 @@
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // =========================================================================
-    // COLE AQUI AS CHAVES DO NOVO PROJETO DO FIREBASE QUANDO CRIAR:
-    // =========================================================================
+    // CHAVES DO PROJETO nutriacao-8c88d JÁ CONFIGURADAS
     const firebaseConfig = {
-      apiKey: "COLE_AQUI_SUA_API_KEY",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJETO",
-      storageBucket: "SEU_PROJETO.firebasestorage.app",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:0000000000000000"
+      apiKey: "AIzaSyBvUyrPTN-N2JFmSMFol6fw9Va_YlU0W2A",
+      authDomain: "nutriacao-8c88d.firebaseapp.com",
+      projectId: "nutriacao-8c88d",
+      storageBucket: "nutriacao-8c88d.firebasestorage.app",
+      messagingSenderId: "152608800660",
+      appId: "1:152608800660:web:294a030e4cdc92f7455981",
+      measurementId: "G-S11BRR2WM9"
     };
 
     const STORAGE_KEY = 'nutriacao_ifms_coxim_prod_v1';
@@ -686,30 +685,7 @@
           ]
         }
       ],
-      responses: [
-        {
-          id: 'resp_1',
-          surveyId: 'surv_seg',
-          course: '1º Ano do Ensino Médio Técnico',
-          shift: 'Manhã',
-          ratings: { d_seg_1: 5, d_seg_2: 4, d_seg_3: 5 },
-          tags: ['Sabor excelente', 'Temperatura ideal'],
-          liked: 'O Baião de Dois estava muito bem temperado e quentinho!',
-          disliked: '',
-          createdAt: '2026-12-07T10:15:00.000Z'
-        },
-        {
-          id: 'resp_2',
-          surveyId: 'surv_seg',
-          course: '2º Ano do Ensino Médio Técnico',
-          shift: 'Tarde',
-          ratings: { d_seg_1: 5, d_seg_2: 0, d_seg_3: 4 },
-          tags: ['Sabor excelente', 'Boa aparência'],
-          liked: 'Poderia ter baião de dois toda semana no campus.',
-          disliked: '',
-          createdAt: '2026-12-07T15:30:00.000Z'
-        }
-      ]
+      responses: []
     };
 
     let appData = loadLocalData();
@@ -736,7 +712,7 @@
           updateCloudPill('ok', 'Nuvem Ativa');
         } catch (err) {
           console.error('Erro ao salvar na nuvem:', err);
-          updateCloudPill('local', 'Salvo Localmente');
+          updateCloudPill('local', 'Erro nas Regras/Auth');
         }
       }
     }
@@ -745,15 +721,11 @@
       const dot = document.getElementById('cloud-dot');
       const label = document.getElementById('cloud-text');
       if (!dot || !label) return;
-      dot.className = `w-1.5 h-1.5 rounded-full ${status === 'ok' ? 'bg-emerald-400' : status === 'syncing' ? 'bg-amber-300 animate-pulse' : 'bg-slate-300'}`;
+      dot.className = `w-1.5 h-1.5 rounded-full ${status === 'ok' ? 'bg-emerald-400' : status === 'syncing' ? 'bg-amber-300 animate-pulse' : 'bg-red-400'}`;
       label.textContent = text;
     }
 
     async function initFirebase() {
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
-        updateCloudPill('local', 'Modo Local (Aguardando Firebase)');
-        return;
-      }
       try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -781,11 +753,14 @@
             } else {
               await setDoc(cloudDocRef, appData);
             }
+          }, (err) => {
+            console.error('Erro Firestore:', err);
+            updateCloudPill('local', 'Verifique Regras Firestore');
           });
         });
       } catch (e) {
-        console.error('Erro Firebase:', e);
-        updateCloudPill('local', 'Modo Local');
+        console.error('Erro Firebase Auth:', e);
+        updateCloudPill('local', 'Ative Login Anônimo');
       }
     }
 

@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriAção Avalia | IFMS - Campus Coxim</title>
+
+  <!-- CONFIGURAÇÃO PWA (INSTALAÇÃO NO ANDROID, IPHONE E PC) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NutriAção IFMS" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2921/2921822.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f7f5;
+    }
+    .ifms-gradient {
+      background: linear-gradient(135deg, #064e3b 0%, #15803d 65%, #166534 100%);
+    }
+    .emoji-btn.selected {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 10px 20px -5px rgba(21, 128, 61, 0.25);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL INSTRUÇÕES DE INSTALAÇÃO NO IPHONE (IOS) -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-extrabold text-slate-900">Instalar no iPhone / iPad</h3>
+        <button type="button" id="close-ios-modal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm text-slate-600">
+        <p>Para adicionar o <strong>NutriAção Avalia</strong> à tela inicial:</p>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs font-medium text-slate-700">
+          <p><strong>1.</strong> Abra este link no navegador <strong>Safari</strong>.</p>
+          <p><strong>2.</strong> Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima na barra inferior).</p>
+          <p><strong>3.</strong> Selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
+          <p><strong>4.</strong> Toque em <strong>Adicionar</strong> no canto superior direito.</p>
+        </div>
+      </div>
+      <button type="button" id="ok-ios-modal" class="mt-5 w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-sm">Entendi</button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN GESTÃO / NUTRICIONISTA (SEM PREENCHIMENTO AUTOMÁTICO) -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Acesso Restrito</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Nutricionista & Gestão</h3>
+        </div>
+        <button type="button" id="close-admin-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-admin-login" autocomplete="off" class="mt-4 space-y-4">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Senha Administrativa</label>
+          <input type="password" id="admin-password-input" name="nutri_admin_secret" autocomplete="new-password" required placeholder="Digite a senha administrativa" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
+          <p id="admin-login-error" class="hidden text-xs font-semibold text-red-600 mt-1.5">Senha administrativa incorreta.</p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-700/20 transition">
+          Acessar Painel Gerencial
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CARTAZ QR CODE FIXO DO APLICATIVO (PARA IMPRIMIR E PLASTIFICAR NO REFEITÓRIO) -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 text-center print-card">
+      <div class="flex justify-end no-print">
+        <button type="button" id="close-qr-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold uppercase tracking-wide">
+        IFMS • Campus Coxim
+      </div>
+      <h3 class="text-2xl font-extrabold text-slate-900 mt-2">Avalie a Merenda!</h3>
+      <p class="text-xs font-bold text-emerald-700 mt-1">Projeto NutriAção • Alimentação Escolar</p>
+
+      <div class="my-5 p-4 bg-white rounded-2xl border-2 border-dashed border-emerald-400 inline-block">
+        <img id="qr-image" src="" alt="QR Code Fixo NutriAção Avalia" class="w-52 h-52 mx-auto" />
+      </div>
+
+      <p class="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
+        Aponte a câmera do celular para o QR Code, escolha o <strong>dia da semana</strong> e toque nas carinhas. <strong>100% anônimo</strong> e leva menos de 1 minuto!
+      </p>
+
+      <div class="mt-6 flex gap-2 no-print">
+        <button type="button" id="btn-copy-link" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+          Copiar Link do App
+        </button>
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+          Imprimir Cartaz Fixo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREENCHIMENTO RÁPIDO DA SEMANA INTEIRA (SEG A SEX) -->
+  <div id="week-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 my-8">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Planejamento Semanal</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Cadastrar Cardápio da Semana (Seg a Sex)</h3>
+        </div>
+        <button type="button" id="close-week-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-week-bulk" class="mt-4 space-y-4">
+        <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label for="week-monday-date" class="text-xs font-extrabold text-emerald-950">Selecione a data da Segunda-feira:</label>
+          <input type="date" id="week-monday-date" required class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800 outline-none" />
+        </div>
+
+        <p class="text-xs text-slate-500">Digite as preparações de cada dia separadas por vírgula (ex.: <em>Arroz, Feijão, Frango Assado, Suco</em>). Deixe em branco os dias sem aula.</p>
+
+        <div id="week-days-inputs" class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Gerado via JS -->
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" id="cancel-week-modal" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-700/20">
+            Salvar Cardápios da Semana
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO SUPERIOR -->
+  <header class="ifms-gradient text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-xl shadow-inner">
+          🥗
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight leading-none">NutriAção Avalia</span>
+            <span id="cloud-status-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/20 text-emerald-100">
+              <span id="cloud-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+              <span id="cloud-text">Modo Local</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-emerald-100 mt-0.5">IFMS • Campus Coxim • Alimentação Escolar</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-install-pwa" class="hidden px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold transition flex items-center gap-1">
+          <span>📲 Instalar App</span>
+        </button>
+        <button type="button" id="btn-switch-student" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+          ← Visão do Aluno
+        </button>
+        <button type="button" id="btn-open-admin" class="px-3.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 border border-white/15 text-xs font-bold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Área da Gestão</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 1: AVALIAÇÃO DO ESTUDANTE (ABRE DIRETO PELO QR CODE FIXO)        -->
+  <!-- ===================================================================== -->
+  <main id="student-view" class="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+
+    <!-- SELETOR DE DIA DA SEMANA -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+          1. Escolha o dia da refeição
+        </span>
+        <span class="text-xs font-semibold text-slate-400 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          100% Anônimo
+        </span>
+      </div>
+
+      <!-- BOTÕES DOS DIAS DA SEMANA CADASTRADOS -->
+      <div id="student-day-pills" class="flex gap-2 overflow-x-auto pb-1">
+        <!-- Renderizado via JS -->
+      </div>
+
+      <div class="pt-2 border-t border-slate-100">
+        <h1 id="student-survey-title" class="text-lg sm:text-xl font-extrabold text-slate-900">
+          Cardápio do Dia
+        </h1>
+        <p id="student-survey-subtitle" class="text-xs text-slate-500 mt-0.5">
+          Toque no dia acima e avalie cada preparação servida no IFMS - Campus Coxim.
+        </p>
+      </div>
+    </div>
+
+    <!-- TELA DE AGRADECIMENTO -->
+    <div id="student-thankyou" class="hidden bg-white rounded-3xl p-8 shadow-sm border border-emerald-200 text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-3xl">
+        🎉
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">Avaliação Registrada!</h2>
+      <p class="text-sm text-slate-600 max-w-md mx-auto">
+        Obrigado por participar! Sua resposta foi computada nos indicadores do projeto <strong>NutriAção</strong> do IFMS - Campus Coxim.
+      </p>
+      <div class="pt-3 flex flex-wrap justify-center gap-2">
+        <button type="button" id="btn-new-student-vote" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          Avaliar outro dia da semana
+        </button>
+      </div>
+    </div>
+
+    <!-- FORMULÁRIO DE AVALIAÇÃO -->
+    <form id="student-form" class="space-y-5">
+      <!-- PERFIL DO ESTUDANTE -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div>
+          <label class="block text-sm font-extrabold text-slate-800 mb-2.5">
+            2. Qual período / curso você está cursando? <span class="text-red-500">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="student-course" value="1º Ano do Ensino Médio Técnico" required class="peer sr-only" />
+              <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-emerald-900 transition">
+                1º Ano do Ensino Médio Técnico
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-course" value="2º Ano do Ensino Médio Técnico" class="peer sr-only" />
+              <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-emerald-900 transition">
+                2º Ano do Ensino Médio Técnico
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-course" value="3º Ano do Ensino Médio Técnico" class="peer sr-only" />
+              <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-emerald-900 transition">
+                3º Ano do Ensino Médio Técnico
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-course" value="PROEJA" class="peer sr-only" />
+              <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-emerald-900 transition">
+                PROEJA
+              </div>
+            </label>
+            <label class="cursor-pointer sm:col-span-2">
+              <input type="radio" name="student-course" value="PARTIU IF" class="peer sr-only" />
+              <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-emerald-900 transition">
+                PARTIU IF
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-sm font-extrabold text-slate-800 mb-2.5">
+            3. Em qual turno você merendou? <span class="text-red-500">*</span>
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="student-shift" value="Manhã" required class="peer sr-only" />
+              <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
+                ☀️ Manhã
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-shift" value="Tarde" class="peer sr-only" />
+              <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
+                🌤️ Tarde
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-shift" value="Noite" class="peer sr-only" />
+              <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
+                🌙 Noite
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-shift" value="Manhã e Tarde" class="peer sr-only" />
+              <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
+                ☀️🌤️ Integral
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESCALA HEDÔNICA POR PREPARAÇÃO -->
+      <div class="space-y-4">
+        <div class="px-1">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500">
+            4. Avalie cada preparação do dia <span class="text-red-500">*</span>
+          </h2>
+          <p class="text-xs text-slate-500">Toque na carinha correspondente ou marque "Não consumi".</p>
+        </div>
+
+        <div id="student-dishes-container" class="space-y-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- ATRIBUTOS SENSORIAIS E COMENTÁRIOS -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div>
+          <label class="block text-sm font-extrabold text-slate-800">
+            5. Atributos sensoriais <span class="text-xs font-normal text-slate-400">(Opcional)</span>
+          </label>
+          <p class="text-xs text-slate-500 mb-3">Marque o que chamou sua atenção nesta refeição:</p>
+          <div class="flex flex-wrap gap-2" id="sensory-tags">
+            <label class="cursor-pointer">
+              <input type="checkbox" value="Sabor excelente" class="peer sr-only" />
+              <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 peer-checked:bg-emerald-100 peer-checked:border-emerald-500 peer-checked:text-emerald-900 text-xs font-bold text-slate-600 transition">😋 Sabor excelente</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" value="Boa aparência" class="peer sr-only" />
+              <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 peer-checked:bg-emerald-100 peer-checked:border-emerald-500 peer-checked:text-emerald-900 text-xs font-bold text-slate-600 transition">👀 Boa aparência</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" value="Temperatura ideal" class="peer sr-only" />
+              <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 peer-checked:bg-emerald-100 peer-checked:border-emerald-500 peer-checked:text-emerald-900 text-xs font-bold text-slate-600 transition">🌡️ Temperatura ideal</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" value="Comida fria/morna" class="peer sr-only" />
+              <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 peer-checked:bg-amber-100 peer-checked:border-amber-500 peer-checked:text-amber-900 text-xs font-bold text-slate-600 transition">❄️ Estava fria</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" value="Pouco tempero/sal" class="peer sr-only" />
+              <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 peer-checked:bg-amber-100 peer-checked:border-amber-500 peer-checked:text-amber-900 text-xs font-bold text-slate-600 transition">🧂 Pouco tempero</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="checkbox" value="Textura pode melhorar" class="peer sr-only" />
+              <span class="inline-block px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 peer-checked:bg-amber-100 peer-checked:border-amber-500 peer-checked:text-amber-900 text-xs font-bold text-slate-600 transition">🥄 Textura</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">O que você MAIS gostou? (opcional)</label>
+            <textarea id="student-liked" rows="2" placeholder="Ex: Estava muito saboroso!" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs sm:text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">O que você MENOS gostou ou sugestão? (opcional)</label>
+            <textarea id="student-disliked" rows="2" placeholder="Ex: Sugestões de melhoria" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs sm:text-sm"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-emerald-700/25 transition flex items-center justify-center gap-2">
+        <span>Enviar Minha Avaliação</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </button>
+    </form>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 2: PAINEL GERENCIAL (NUTRICIONISTA / GESTOR / FISCAL)            -->
+  <!-- ===================================================================== -->
+  <main id="admin-view" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- NAVEGAÇÃO DO PAINEL -->
+    <div class="bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex flex-wrap gap-1">
+        <button data-admin-tab="indicadores" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition">
+          📊 Indicadores & Ranking
+        </button>
+        <button data-admin-tab="cardapios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          📅 Cardápios da Semana
+        </button>
+        <button data-admin-tab="comentarios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          💬 Comentários
+        </button>
+        <button data-admin-tab="config" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          🔒 Senha
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-open-fixed-qr" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold transition flex items-center gap-1.5">
+          <span>📱 QR Code Fixo do App</span>
+        </button>
+        <button type="button" id="btn-export-excel" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+          Exportar Excel (CSV)
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+          Imprimir
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-ABA 1: INDICADORES & RANKING -->
+    <section id="admin-tab-indicadores" class="admin-tab-panel space-y-6">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-800">Consolidado NutriAção • IFMS Campus Coxim</h2>
+          <p class="text-xs text-slate-500">Indicadores de aceitabilidade (Meta PNAE: aprovação ≥ 85%).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="filter-survey-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+            <!-- Preenchido via JS -->
+          </select>
+          <select id="filter-course-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+            <option value="ALL">Todos os Cursos/Períodos</option>
+            <option value="1º Ano do Ensino Médio Técnico">1º Ano Técnico</option>
+            <option value="2º Ano do Ensino Médio Técnico">2º Ano Técnico</option>
+            <option value="3º Ano do Ensino Médio Técnico">3º Ano Técnico</option>
+            <option value="PROEJA">PROEJA</option>
+            <option value="PARTIU IF">PARTIU IF</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CARDS DE INDICADORES -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total de Respostas</div>
+          <div id="kpi-responses" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Participações anônimas</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Satisfação</div>
+          <div id="kpi-satisfaction" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0,0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Média na escala de 1 a 5</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Índice de Aprovação</div>
+          <div id="kpi-approval" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0%</div>
+          <div id="kpi-pnae-badge" class="text-[11px] font-bold text-emerald-800 mt-1">Notas 4 e 5 (Meta ≥ 85%)</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Indiferença</div>
+          <div id="kpi-neutral" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0%</div>
+          <div class="text-[11px] text-slate-500 mt-1">Respostas neutras (nota 3)</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm col-span-2 lg:col-span-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Rejeição</div>
+          <div id="kpi-rejection" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0%</div>
+          <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Desgostei)</div>
+        </div>
+      </div>
+
+      <!-- RANKING POR PREPARAÇÃO -->
+      <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+        <div class="pb-4 border-b border-slate-100">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800">Ranking & Aceitabilidade por Preparação</h3>
+          <p class="text-xs text-slate-500">Desempenho individual de cada preparação (desconsidera quem marcou "Não consumi").</p>
+        </div>
+        <div id="dish-ranking-list" class="mt-4 space-y-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS POR DATA E SEMANA -->
+    <section id="admin-tab-cardapios" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800">Cadastrar Cardápio por Data</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Inclua um dia avulso ou preencha a semana inteira.</p>
+          </div>
+        </div>
+
+        <button type="button" id="btn-open-week-modal" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold transition flex items-center justify-center gap-2">
+          <span>🗓️ Preencher Semana Inteira (Seg a Sex)</span>
+        </button>
+
+        <form id="form-new-survey" class="space-y-4 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Data do Cardápio</label>
+            <input type="date" id="new-survey-date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Título / Observação do Dia</label>
+            <input type="text" id="new-survey-title" required placeholder="Ex: Cardápio do Dia ou Teste de Prato Novo" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preparações do Dia (uma por linha)</label>
+            <textarea id="new-survey-dishes" rows="4" required placeholder="Baião de Dois (Prato em Teste)&#10;Salada de Tomate&#10;Suco Natural de Goiaba" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-medium"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-700/20 transition">
+            Salvar Cardápio desta Data
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800">Dias Cadastrados (Disponíveis para Alunos)</h3>
+            <p class="text-xs text-slate-500">Todos os dias ativos abaixo aparecem como botões clicáveis na tela do aluno.</p>
+          </div>
+        </div>
+        <div id="surveys-list-container" class="space-y-3">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-ABA 3: COMENTÁRIOS DOS ESTUDANTES -->
+    <section id="admin-tab-comentarios" class="admin-tab-panel hidden bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+      <div class="pb-3 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-800">Comentários, Elogios & Sugestões de Melhoria</h3>
+        <p class="text-xs text-slate-500">Relatos espontâneos enviados pelos estudantes do Campus Coxim.</p>
+      </div>
+      <div id="comments-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- SUB-ABA 4: CONFIGURAÇÃO DE SENHA -->
+    <section id="admin-tab-config" class="admin-tab-panel hidden max-w-lg bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-800">Alterar Senha da Gestão</h3>
+        <p class="text-xs text-slate-500">Defina a senha usada pela nutricionista e pelos fiscais para acessar este painel.</p>
+      </div>
+      <form id="form-change-admin-pwd" autocomplete="off" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nova Senha Administrativa</label>
+          <input type="text" id="new-admin-pwd" autocomplete="off" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+          Salvar Nova Senha
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- REGISTRO DO SERVICE WORKER E BOTÃO INSTALAR PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    const isInStandaloneMode = ('standalone' in window.navigator && window.navigator.standalone) || window.matchMedia('(display-mode: standalone)').matches;
+
+    if (isIos && !isInStandaloneMode && installBtn) {
+      installBtn.classList.remove('hidden');
+      installBtn.addEventListener('click', () => {
+        document.getElementById('ios-install-modal').classList.remove('hidden');
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn && !isInStandaloneMode) {
+        installBtn.classList.remove('hidden');
+      }
+    });
+
+    if (installBtn && !isIos) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBtn.classList.add('hidden');
+        deferredPrompt = null;
+      });
+    }
+
+    document.getElementById('close-ios-modal')?.addEventListener('click', () => {
+      document.getElementById('ios-install-modal').classList.add('hidden');
+    });
+    document.getElementById('ok-ios-modal')?.addEventListener('click', () => {
+      document.getElementById('ios-install-modal').classList.add('hidden');
+    });
+  </script>
+
+  <!-- LÓGICA DO SISTEMA + INTEGRAÇÃO FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // COLE AQUI AS CHAVES DO NOVO PROJETO DO FIREBASE QUANDO CRIAR:
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "COLE_AQUI_SUA_API_KEY",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.firebasestorage.app",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:0000000000000000"
+    };
+
+    const STORAGE_KEY = 'nutriacao_ifms_coxim_prod_v1';
+    const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    const HEDONIC_SCALE = [
+      { score: 5, emoji: '😍', label: 'Gostei muito', color: 'border-emerald-500 bg-emerald-50 text-emerald-900' },
+      { score: 4, emoji: '😊', label: 'Gostei', color: 'border-lime-500 bg-lime-50 text-lime-900' },
+      { score: 3, emoji: '😐', label: 'Indiferente', color: 'border-amber-400 bg-amber-50 text-amber-900' },
+      { score: 2, emoji: '🙁', label: 'Desgostei', color: 'border-orange-500 bg-orange-50 text-orange-900' },
+      { score: 1, emoji: '😣', label: 'Desgostei muito', color: 'border-red-500 bg-red-50 text-red-900' }
+    ];
+
+    const DEFAULT_DATA = {
+      adminPassword: 'nutri2026',
+      surveys: [
+        {
+          id: 'surv_seg',
+          date: '2026-12-07',
+          title: 'Cardápio de Segunda-feira • Teste Baião de Dois',
+          active: true,
+          dishes: [
+            { id: 'd_seg_1', name: 'Baião de Dois (Prato Novo em Teste)' },
+            { id: 'd_seg_2', name: 'Salada de Alface com Tomate' },
+            { id: 'd_seg_3', name: 'Suco Natural de Goiaba' }
+          ]
+        },
+        {
+          id: 'surv_ter',
+          date: '2026-12-08',
+          title: 'Cardápio de Terça-feira',
+          active: true,
+          dishes: [
+            { id: 'd_ter_1', name: 'Arroz Branco e Feijão Carioca' },
+            { id: 'd_ter_2', name: 'Frango Desfiado ao Molho' },
+            { id: 'd_ter_3', name: 'Banana Prata' }
+          ]
+        },
+        {
+          id: 'surv_qua',
+          date: '2026-12-09',
+          title: 'Cardápio de Quarta-feira',
+          active: true,
+          dishes: [
+            { id: 'd_qua_1', name: 'Macarronada com Carne Moída' },
+            { id: 'd_qua_2', name: 'Suco Natural de Acerola' }
+          ]
+        },
+        {
+          id: 'surv_qui',
+          date: '2026-12-10',
+          title: 'Cardápio de Quinta-feira',
+          active: true,
+          dishes: [
+            { id: 'd_qui_1', name: 'Arroz Carreteiro' },
+            { id: 'd_qui_2', name: 'Salada de Repolho com Cenoura' },
+            { id: 'd_qui_3', name: 'Maçã Gala' }
+          ]
+        },
+        {
+          id: 'surv_sex',
+          date: '2026-12-11',
+          title: 'Cardápio de Sexta-feira',
+          active: true,
+          dishes: [
+            { id: 'd_sex_1', name: 'Bolo Caseiro de Milho' },
+            { id: 'd_sex_2', name: 'Vitamina de Banana com Leite' }
+          ]
+        }
+      ],
+      responses: [
+        {
+          id: 'resp_1',
+          surveyId: 'surv_seg',
+          course: '1º Ano do Ensino Médio Técnico',
+          shift: 'Manhã',
+          ratings: { d_seg_1: 5, d_seg_2: 4, d_seg_3: 5 },
+          tags: ['Sabor excelente', 'Temperatura ideal'],
+          liked: 'O Baião de Dois estava muito bem temperado e quentinho!',
+          disliked: '',
+          createdAt: '2026-12-07T10:15:00.000Z'
+        },
+        {
+          id: 'resp_2',
+          surveyId: 'surv_seg',
+          course: '2º Ano do Ensino Médio Técnico',
+          shift: 'Tarde',
+          ratings: { d_seg_1: 5, d_seg_2: 0, d_seg_3: 4 },
+          tags: ['Sabor excelente', 'Boa aparência'],
+          liked: 'Poderia ter baião de dois toda semana no campus.',
+          disliked: '',
+          createdAt: '2026-12-07T15:30:00.000Z'
+        }
+      ]
+    };
+
+    let appData = loadLocalData();
+    let selectedStudentSurveyId = null;
+    let currentRatings = {};
+    let cloudDocRef = null;
+    let isCloudReady = false;
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    async function saveAllData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (isCloudReady && cloudDocRef) {
+        try {
+          updateCloudPill('syncing', 'Sincronizando...');
+          await setDoc(cloudDocRef, appData);
+          updateCloudPill('ok', 'Nuvem Ativa');
+        } catch (err) {
+          console.error('Erro ao salvar na nuvem:', err);
+          updateCloudPill('local', 'Salvo Localmente');
+        }
+      }
+    }
+
+    function updateCloudPill(status, text) {
+      const dot = document.getElementById('cloud-dot');
+      const label = document.getElementById('cloud-text');
+      if (!dot || !label) return;
+      dot.className = `w-1.5 h-1.5 rounded-full ${status === 'ok' ? 'bg-emerald-400' : status === 'syncing' ? 'bg-amber-300 animate-pulse' : 'bg-slate-300'}`;
+      label.textContent = text;
+    }
+
+    async function initFirebase() {
+      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
+        updateCloudPill('local', 'Modo Local (Aguardando Firebase)');
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        await signInAnonymously(auth);
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          cloudDocRef = doc(db, 'ifms_coxim', 'nutriacao_avalia_state');
+          onSnapshot(cloudDocRef, async (snap) => {
+            isCloudReady = true;
+            updateCloudPill('ok', 'Nuvem Ativa');
+            if (snap.exists()) {
+              const cloud = snap.data();
+              appData = {
+                adminPassword: cloud.adminPassword || 'nutri2026',
+                surveys: Array.isArray(cloud.surveys) ? cloud.surveys : [],
+                responses: Array.isArray(cloud.responses) ? cloud.responses : []
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+              renderStudentView();
+              if (!document.getElementById('admin-view').classList.contains('hidden')) {
+                renderAdminPanel();
+              }
+            } else {
+              await setDoc(cloudDocRef, appData);
+            }
+          });
+        });
+      } catch (e) {
+        console.error('Erro Firebase:', e);
+        updateCloudPill('local', 'Modo Local');
+      }
+    }
+
+    function showToast(msg, type = 'ok') {
+      const el = document.createElement('div');
+      el.className = `${type === 'err' ? 'bg-red-600' : 'bg-emerald-800'} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold pointer-events-auto transition-all`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function getWeekdayShort(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return WEEKDAYS_PT[dt.getDay()] || '';
+    }
+
+    function formatDateShort(isoDate) {
+      if (!isoDate) return '';
+      const [, m, d] = isoDate.split('-');
+      return `${d}/${m}`;
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '—';
+      const [y, m, d] = isoDate.split('-');
+      return d && m && y ? `${d}/${m}/${y}` : isoDate;
+    }
+
+    // RENDERIZAR VISÃO DO ESTUDANTE
+    function renderStudentView() {
+      const activeSurveys = [...appData.surveys]
+        .filter(s => s.active !== false)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const pillsContainer = document.getElementById('student-day-pills');
+      if (activeSurveys.length === 0) {
+        pillsContainer.innerHTML = '<p class="text-xs text-slate-400">Nenhum cardápio cadastrado para esta semana ainda.</p>';
+        document.getElementById('student-dishes-container').innerHTML = '';
+        return;
+      }
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (!selectedStudentSurveyId || !activeSurveys.some(s => s.id === selectedStudentSurveyId)) {
+        const todayMatch = activeSurveys.find(s => s.date === todayIso);
+        selectedStudentSurveyId = todayMatch ? todayMatch.id : activeSurveys[0].id;
+      }
+
+      pillsContainer.innerHTML = activeSurveys.map(s => {
+        const isSelected = s.id === selectedStudentSurveyId;
+        const dayName = getWeekdayShort(s.date);
+        const dayNum = formatDateShort(s.date);
+        return `
+          <button type="button" onclick="selectStudentDay('${s.id}')"
+            class="shrink-0 px-4 py-2.5 rounded-2xl border-2 text-left transition-all ${
+              isSelected
+                ? 'border-emerald-600 bg-emerald-700 text-white shadow-md shadow-emerald-700/20'
+                : 'border-slate-200 bg-slate-50 hover:bg-emerald-50/60 text-slate-700'
+            }">
+            <div class="text-[11px] font-bold uppercase opacity-80">${dayName}</div>
+            <div class="text-sm font-extrabold leading-tight">${dayNum}</div>
+          </button>
+        `;
+      }).join('');
+
+      const survey = activeSurveys.find(s => s.id === selectedStudentSurveyId) || activeSurveys[0];
+      document.getElementById('student-survey-title').textContent = `${survey.title} (${formatDateBR(survey.date)})`;
+
+      const container = document.getElementById('student-dishes-container');
+      currentRatings = {};
+
+      container.innerHTML = survey.dishes.map(dish => `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(dish.name)}</h3>
+            <button type="button" onclick="selectDishRating('${dish.id}', 0)" id="skip-btn-${dish.id}"
+              class="px-3 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-500 transition">
+              Não consumi / Não experimentei
+            </button>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+            ${HEDONIC_SCALE.map(item => `
+              <button type="button" onclick="selectDishRating('${dish.id}', ${item.score})" id="rate-btn-${dish.id}-${item.score}"
+                class="emoji-btn flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:bg-white transition-all text-center">
+                <span class="text-2xl sm:text-3xl mb-1">${item.emoji}</span>
+                <span class="text-xs font-extrabold text-slate-800">${item.score}</span>
+                <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">${item.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.selectStudentDay = function(surveyId) {
+      selectedStudentSurveyId = surveyId;
+      document.getElementById('student-thankyou').classList.add('hidden');
+      document.getElementById('student-form').classList.remove('hidden');
+      renderStudentView();
+    };
+
+    window.selectDishRating = function(dishId, score) {
+      currentRatings[dishId] = score;
+
+      HEDONIC_SCALE.forEach(item => {
+        const btn = document.getElementById(`rate-btn-${dishId}-${item.score}`);
+        if (btn) {
+          btn.className = 'emoji-btn flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:bg-white transition-all text-center';
+        }
+      });
+
+      const skipBtn = document.getElementById(`skip-btn-${dishId}`);
+      if (skipBtn) {
+        skipBtn.className = 'px-3 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-500 transition';
+      }
+
+      if (score === 0 && skipBtn) {
+        skipBtn.className = 'px-3 py-1 rounded-full border-2 border-slate-600 bg-slate-800 text-[11px] font-bold text-white transition';
+      } else {
+        const chosen = HEDONIC_SCALE.find(h => h.score === score);
+        const btn = document.getElementById(`rate-btn-${dishId}-${score}`);
+        if (chosen && btn) {
+          btn.className = `emoji-btn selected flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl border-2 ${chosen.color} transition-all text-center`;
+        }
+      }
+    };
+
+    document.getElementById('student-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const survey = appData.surveys.find(s => s.id === selectedStudentSurveyId);
+      if (!survey) return;
+
+      const courseEl = document.querySelector('input[name="student-course"]:checked');
+      const shiftEl = document.querySelector('input[name="student-shift"]:checked');
+
+      if (!courseEl || !shiftEl) {
+        showToast('Selecione seu período/curso e o turno.', 'err');
+        return;
+      }
+
+      const missingDish = survey.dishes.find(d => currentRatings[d.id] === undefined);
+      if (missingDish) {
+        showToast(`Avalie "${missingDish.name}" ou marque "Não consumi".`, 'err');
+        return;
+      }
+
+      const tags = Array.from(document.querySelectorAll('#sensory-tags input:checked')).map(i => i.value);
+      const liked = document.getElementById('student-liked').value.trim();
+      const disliked = document.getElementById('student-disliked').value.trim();
+
+      appData.responses.unshift({
+        id: 'resp_' + Date.now(),
+        surveyId: survey.id,
+        course: courseEl.value,
+        shift: shiftEl.value,
+        ratings: { ...currentRatings },
+        tags,
+        liked,
+        disliked,
+        createdAt: new Date().toISOString()
+      });
+
+      await saveAllData();
+      document.getElementById('student-form').classList.add('hidden');
+      document.getElementById('student-thankyou').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btn-new-student-vote').addEventListener('click', () => {
+      document.getElementById('student-form').reset();
+      document.getElementById('student-thankyou').classList.add('hidden');
+      document.getElementById('student-form').classList.remove('hidden');
+      renderStudentView();
+    });
+
+    // ÁREA DA GESTÃO (LOGIN SEM AUTOFILL)
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+      const pwdInput = document.getElementById('admin-password-input');
+      pwdInput.value = '';
+      document.getElementById('admin-login-error').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(() => pwdInput.focus(), 50);
+    });
+
+    document.getElementById('close-admin-modal').addEventListener('click', () => {
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-login-modal').classList.add('hidden');
+    });
+
+    document.getElementById('form-admin-login').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('admin-password-input').value.trim();
+      if (pwd !== (appData.adminPassword || 'nutri2026')) {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('admin-login-error').classList.add('hidden');
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-login-modal').classList.add('hidden');
+      openAdminPanel();
+    });
+
+    function openAdminPanel() {
+      document.getElementById('student-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      document.getElementById('btn-open-admin').classList.add('hidden');
+      document.getElementById('btn-switch-student').classList.remove('hidden');
+      renderAdminPanel();
+    }
+
+    document.getElementById('btn-switch-student').addEventListener('click', () => {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('student-view').classList.remove('hidden');
+      document.getElementById('btn-switch-student').classList.add('hidden');
+      document.getElementById('btn-open-admin').classList.remove('hidden');
+      document.getElementById('student-thankyou').classList.add('hidden');
+      document.getElementById('student-form').classList.remove('hidden');
+      renderStudentView();
+    });
+
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.adminTab;
+        document.querySelectorAll('.admin-tab-btn').forEach(b => {
+          const active = b.dataset.adminTab === target;
+          b.className = active
+            ? 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition'
+            : 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        });
+        document.querySelectorAll('.admin-tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `admin-tab-${target}`);
+        });
+      });
+    });
+
+    // QR CODE FIXO DO APLICATIVO
+    document.getElementById('btn-open-fixed-qr').addEventListener('click', () => {
+      const appUrl = window.location.origin + window.location.pathname;
+      document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(appUrl)}`;
+      document.getElementById('qr-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-qr-modal').addEventListener('click', () => {
+      document.getElementById('qr-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-copy-link').addEventListener('click', () => {
+      const appUrl = window.location.origin + window.location.pathname;
+      navigator.clipboard?.writeText(appUrl);
+      showToast('Link fixo do aplicativo copiado!');
+    });
+
+    // PAINEL GERENCIAL: INDICADORES, CARDÁPIOS E COMENTÁRIOS
+    function renderAdminPanel() {
+      const sortedSurveys = [...appData.surveys].sort((a, b) => b.date.localeCompare(a.date));
+      const surveyFilter = document.getElementById('filter-survey-select');
+      const prevVal = surveyFilter.value;
+
+      surveyFilter.innerHTML = sortedSurveys.map(s =>
+        `<option value="${s.id}">${formatDateBR(s.date)} (${getWeekdayShort(s.date)}) — ${escapeHtml(s.title)}</option>`
+      ).join('');
+
+      if (prevVal && sortedSurveys.some(s => s.id === prevVal)) {
+        surveyFilter.value = prevVal;
+      } else if (sortedSurveys.length > 0) {
+        surveyFilter.value = sortedSurveys[0].id;
+      }
+
+      renderKPIsAndRanking();
+      renderSurveysList();
+      renderCommentsList();
+    }
+
+    function renderKPIsAndRanking() {
+      const surveyId = document.getElementById('filter-survey-select').value;
+      const courseFilter = document.getElementById('filter-course-select').value;
+      const survey = appData.surveys.find(s => s.id === surveyId);
+      if (!survey) return;
+
+      const filteredResponses = appData.responses.filter(r => {
+        const matchSurvey = r.surveyId === survey.id;
+        const matchCourse = courseFilter === 'ALL' || r.course === courseFilter;
+        return matchSurvey && matchCourse;
+      });
+
+      let allValidScores = [];
+      filteredResponses.forEach(r => {
+        Object.values(r.ratings || {}).forEach(sc => {
+          if (sc >= 1 && sc <= 5) allValidScores.push(sc);
+        });
+      });
+
+      const totalVotes = allValidScores.length;
+      const avg = totalVotes ? (allValidScores.reduce((a, b) => a + b, 0) / totalVotes) : 0;
+      const positive = allValidScores.filter(s => s >= 4).length;
+      const neutral = allValidScores.filter(s => s === 3).length;
+      const negative = allValidScores.filter(s => s <= 2).length;
+
+      const approvalPct = totalVotes ? Math.round((positive / totalVotes) * 100) : 0;
+      const neutralPct = totalVotes ? Math.round((neutral / totalVotes) * 100) : 0;
+      const rejectionPct = totalVotes ? Math.round((negative / totalVotes) * 100) : 0;
+
+      document.getElementById('kpi-responses').textContent = filteredResponses.length;
+      document.getElementById('kpi-satisfaction').textContent = avg.toFixed(1).replace('.', ',');
+      document.getElementById('kpi-approval').textContent = `${approvalPct}%`;
+      document.getElementById('kpi-neutral').textContent = `${neutralPct}%`;
+      document.getElementById('kpi-rejection').textContent = `${rejectionPct}%`;
+
+      const pnaeBadge = document.getElementById('kpi-pnae-badge');
+      if (totalVotes === 0) {
+        pnaeBadge.textContent = 'Aguardando votos';
+      } else if (approvalPct >= 85) {
+        pnaeBadge.textContent = '✅ Aprovado (Meta PNAE ≥ 85%)';
+      } else {
+        pnaeBadge.textContent = '⚠️ Abaixo da meta PNAE (85%)';
+      }
+
+      const dishStats = survey.dishes.map(dish => {
+        const scores = filteredResponses
+          .map(r => r.ratings?.[dish.id])
+          .filter(sc => sc >= 1 && sc <= 5);
+        const skipped = filteredResponses.filter(r => r.ratings?.[dish.id] === 0).length;
+        const count = scores.length;
+        const mean = count ? scores.reduce((a, b) => a + b, 0) / count : 0;
+        const appRate = count ? Math.round((scores.filter(s => s >= 4).length / count) * 100) : 0;
+        return { ...dish, count, skipped, mean, appRate };
+      }).sort((a, b) => b.appRate - a.appRate);
+
+      const rankingContainer = document.getElementById('dish-ranking-list');
+      rankingContainer.innerHTML = dishStats.map((d, idx) => {
+        const barColor = d.appRate >= 85 ? 'bg-emerald-600' : d.appRate >= 60 ? 'bg-amber-500' : 'bg-red-500';
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-extrabold flex items-center justify-center">${idx + 1}º</span>
+                <span class="font-extrabold text-sm text-slate-900">${escapeHtml(d.name)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-semibold text-slate-500">${d.count} avaliações (${d.skipped} não consumiram)</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800">Média: ${d.mean.toFixed(1).replace('.', ',')} / 5</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold">Aprovação: ${d.appRate}%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${d.appRate}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filter-survey-select').addEventListener('change', () => {
+      renderKPIsAndRanking();
+      renderCommentsList();
+    });
+    document.getElementById('filter-course-select').addEventListener('change', () => {
+      renderKPIsAndRanking();
+      renderCommentsList();
+    });
+
+    function renderSurveysList() {
+      const container = document.getElementById('surveys-list-container');
+      const sorted = [...appData.surveys].sort((a, b) => a.date.localeCompare(b.date));
+
+      container.innerHTML = sorted.map(s => {
+        const isActive = s.active !== false;
+        const count = appData.responses.filter(r => r.surveyId === s.id).length;
+        return `
+          <div class="p-4 rounded-2xl border-2 ${isActive ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50 opacity-75'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-800 text-white text-xs font-extrabold">${getWeekdayShort(s.date)} • ${formatDateBR(s.date)}</span>
+                <span class="font-extrabold text-sm text-slate-900">${escapeHtml(s.title)}</span>
+              </div>
+              <div class="text-xs text-slate-600 mt-1.5">
+                <strong>Preparações:</strong> ${s.dishes.map(d => escapeHtml(d.name)).join(' • ')}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">${count} respostas registradas</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="toggleSurveyActive('${s.id}')" class="px-3 py-1.5 rounded-xl ${isActive ? 'bg-amber-100 text-amber-900' : 'bg-emerald-700 text-white'} text-xs font-bold transition">
+                ${isActive ? 'Ocultar' : 'Ativar'}
+              </button>
+              <button type="button" onclick="deleteSurvey('${s.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
+                Excluir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleSurveyActive = async function(id) {
+      const s = appData.surveys.find(item => item.id === id);
+      if (!s) return;
+      s.active = s.active === false ? true : false;
+      await saveAllData();
+      renderAdminPanel();
+    };
+
+    window.deleteSurvey = async function(id) {
+      if (!confirm('Deseja excluir o cardápio desta data?')) return;
+      appData.surveys = appData.surveys.filter(s => s.id !== id);
+      await saveAllData();
+      renderAdminPanel();
+      showToast('Cardápio removido.');
+    };
+
+    // CADASTRO INDIVIDUAL POR DATA
+    document.getElementById('form-new-survey').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const date = document.getElementById('new-survey-date').value;
+      const title = document.getElementById('new-survey-title').value.trim();
+      const lines = document.getElementById('new-survey-dishes').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+      if (!date || !title || lines.length === 0) return;
+
+      const existingIdx = appData.surveys.findIndex(s => s.date === date);
+      const surveyObj = {
+        id: existingIdx >= 0 ? appData.surveys[existingIdx].id : 'surv_' + Date.now(),
+        date,
+        title,
+        active: true,
+        dishes: lines.map((name, i) => ({ id: `dish_${date}_${i}_${Date.now()}`, name }))
+      };
+
+      if (existingIdx >= 0) {
+        appData.surveys[existingIdx] = surveyObj;
+      } else {
+        appData.surveys.push(surveyObj);
+      }
+
+      await saveAllData();
+      document.getElementById('form-new-survey').reset();
+      document.getElementById('new-survey-date').value = new Date().toISOString().slice(0, 10);
+      renderAdminPanel();
+      showToast(`Cardápio de ${formatDateBR(date)} salvo!`);
+    });
+
+    // MODAL PREENCHER SEMANA INTEIRA (SEG A SEX)
+    const WEEK_DAY_LABELS = [
+      { offset: 0, label: 'Segunda-feira' },
+      { offset: 1, label: 'Terça-feira' },
+      { offset: 2, label: 'Quarta-feira' },
+      { offset: 3, label: 'Quinta-feira' },
+      { offset: 4, label: 'Sexta-feira' }
+    ];
+
+    function buildWeekInputs() {
+      const mondayVal = document.getElementById('week-monday-date').value;
+      const container = document.getElementById('week-days-inputs');
+      if (!mondayVal) return;
+
+      const [y, m, d] = mondayVal.split('-').map(Number);
+      container.innerHTML = WEEK_DAY_LABELS.map(item => {
+        const dt = new Date(y, m - 1, d + item.offset);
+        const iso = dt.toISOString().slice(0, 10);
+        const existing = appData.surveys.find(s => s.date === iso);
+        const existingDishes = existing ? existing.dishes.map(dish => dish.name).join(', ') : '';
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-slate-800">${item.label} (${formatDateBR(iso)})</span>
+              <span class="text-[10px] font-semibold text-slate-400">Separe os pratos por vírgula</span>
+            </div>
+            <input type="text" data-week-iso="${iso}" data-week-label="${item.label}" value="${escapeHtml(existingDishes)}"
+              placeholder="Ex: Arroz, Feijão, Carne Moída, Suco Natural"
+              class="week-day-field w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none focus:border-emerald-600" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('btn-open-week-modal').addEventListener('click', () => {
+      const today = new Date();
+      const day = today.getDay();
+      const diffToMonday = day === 0 ? 1 : (1 - day);
+      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + diffToMonday);
+      document.getElementById('week-monday-date').value = monday.toISOString().slice(0, 10);
+      buildWeekInputs();
+      document.getElementById('week-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('week-monday-date').addEventListener('change', buildWeekInputs);
+    document.getElementById('close-week-modal').addEventListener('click', () => document.getElementById('week-modal').classList.add('hidden'));
+    document.getElementById('cancel-week-modal').addEventListener('click', () => document.getElementById('week-modal').classList.add('hidden'));
+
+    document.getElementById('form-week-bulk').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = document.querySelectorAll('.week-day-field');
+      let savedCount = 0;
+
+      fields.forEach((input, idx) => {
+        const iso = input.dataset.weekIso;
+        const label = input.dataset.weekLabel;
+        const items = input.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (items.length === 0) return;
+
+        const existingIdx = appData.surveys.findIndex(s => s.date === iso);
+        const surveyObj = {
+          id: existingIdx >= 0 ? appData.surveys[existingIdx].id : `surv_${iso}_${Date.now()}_${idx}`,
+          date: iso,
+          title: `Cardápio de ${label}`,
+          active: true,
+          dishes: items.map((name, i) => ({ id: `dish_${iso}_${i}_${Date.now()}`, name }))
+        };
+
+        if (existingIdx >= 0) {
+          appData.surveys[existingIdx] = surveyObj;
+        } else {
+          appData.surveys.push(surveyObj);
+        }
+        savedCount++;
+      });
+
+      await saveAllData();
+      document.getElementById('week-modal').classList.add('hidden');
+      renderAdminPanel();
+      showToast(`${savedCount} dias da semana salvos e liberados para os alunos!`);
+    });
+
+    function renderCommentsList() {
+      const surveyId = document.getElementById('filter-survey-select').value;
+      const courseFilter = document.getElementById('filter-course-select').value;
+      const container = document.getElementById('comments-list-container');
+
+      const filtered = appData.responses.filter(r => {
+        const matchSurvey = r.surveyId === surveyId;
+        const matchCourse = courseFilter === 'ALL' || r.course === courseFilter;
+        return matchSurvey && matchCourse && (r.liked || r.disliked || (r.tags && r.tags.length > 0));
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 col-span-2 text-center py-8">Nenhum comentário registrado nesta data.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+            <span>${escapeHtml(r.course)} • ${escapeHtml(r.shift)}</span>
+            <span>${formatDateBR(r.createdAt?.slice(0, 10))}</span>
+          </div>
+          ${r.tags && r.tags.length ? `<div class="flex flex-wrap gap-1">${r.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          ${r.liked ? `<p class="text-xs text-emerald-900 bg-emerald-50/80 p-2.5 rounded-xl"><strong>👍 Gostou:</strong> ${escapeHtml(r.liked)}</p>` : ''}
+          ${r.disliked ? `<p class="text-xs text-amber-950 bg-amber-50/80 p-2.5 rounded-xl"><strong>💡 Sugestão / Menos gostou:</strong> ${escapeHtml(r.disliked)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-export-excel').addEventListener('click', () => {
+      const surveyId = document.getElementById('filter-survey-select').value;
+      const survey = appData.surveys.find(s => s.id === surveyId);
+      if (!survey) return;
+
+      const rows = [['Data Cardapio', 'Titulo', 'Curso/Periodo', 'Turno', ...survey.dishes.map(d => d.name), 'Atributos', 'Mais Gostou', 'Menos Gostou']];
+
+      appData.responses.filter(r => r.surveyId === survey.id).forEach(r => {
+        rows.push([
+          formatDateBR(survey.date),
+          survey.title,
+          r.course,
+          r.shift,
+          ...survey.dishes.map(d => r.ratings?.[d.id] === 0 ? 'Nao consumiu' : (r.ratings?.[d.id] || '')),
+          (r.tags || []).join(', '),
+          (r.liked || '').replace(/;/g, ','),
+          (r.disliked || '').replace(/;/g, ',')
+        ]);
+      });
+
+      const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nutriacao_ifms_coxim_${survey.date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('form-change-admin-pwd').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPwd = document.getElementById('new-admin-pwd').value.trim();
+      if (!newPwd) return;
+      appData.adminPassword = newPwd;
+      await saveAllData();
+      document.getElementById('new-admin-pwd').value = '';
+      showToast('Senha administrativa atualizada!');
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('new-survey-date').value = new Date().toISOString().slice(0, 10);
+    renderStudentView();
+    initFirebase();
+  </script>
+</body>
+</html>

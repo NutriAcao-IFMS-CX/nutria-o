@@ -30,6 +30,11 @@
       box-shadow: 0 10px 20px -5px rgba(21, 128, 61, 0.25);
     }
 
+    /* Garante que elementos ocultos por perfil não apareçam */
+    .hidden {
+      display: none !important;
+    }
+
     /* ESTILO EXCLUSIVO PARA IMPRESSÃO COMPACTA E OFICIAL (A4) */
     @media print {
       @page {
@@ -111,7 +116,7 @@
       </div>
 
       <!-- FORMULÁRIO 1: ENTRAR -->
-      <form id="form-admin-login" autocomplete="off" class="mt-4 space-y-4">
+      <form id="form-admin-login" autocomplete="on" class="mt-4 space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Selecione seu Perfil</label>
           <div class="grid grid-cols-3 gap-2">
@@ -140,15 +145,23 @@
         </div>
 
         <div id="login-email-group">
-          <label for="login-email-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Seu E-mail Cadastrado</label>
-          <input type="email" id="login-email-input" autocomplete="off" placeholder="seu.email@exemplo.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="login-email-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Seu E-mail Cadastrado</label>
+            <button type="button" id="btn-clear-saved-login" class="hidden text-[11px] font-bold text-emerald-700 hover:underline">Trocar conta</button>
+          </div>
+          <input type="email" id="login-email-input" name="email" autocomplete="username" placeholder="seu.email@exemplo.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
         </div>
 
         <div>
           <label for="admin-password-input" id="login-password-label" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sua Senha</label>
-          <input type="password" id="admin-password-input" name="nutri_admin_secret" autocomplete="new-password" required placeholder="Digite sua senha" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
+          <input type="password" id="admin-password-input" name="password" autocomplete="current-password" required placeholder="Digite sua senha" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
           <p id="admin-login-error" class="hidden text-xs font-semibold text-red-600 mt-1.5"></p>
         </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+          <input type="checkbox" id="remember-login-checkbox" checked class="w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+          <span class="text-xs font-bold text-slate-700">Salvar meu e-mail e manter acesso conectado neste aparelho</span>
+        </label>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-700/20 transition">
           Entrar no Painel
@@ -181,7 +194,7 @@
 
         <div>
           <label for="reg-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nome Completo</label>
-          <input type="text" id="reg-name-input" required placeholder="Ex: Paula Holz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
+          <input type="text" id="reg-name-input" required placeholder="Digite seu nome completo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
         </div>
 
         <div>
@@ -612,6 +625,9 @@
         <span id="role-user-name" class="font-extrabold text-slate-800"></span>
         <span id="role-desc" class="text-slate-500 font-medium">Acesso completo de edição e relatórios.</span>
       </div>
+      <button type="button" id="btn-logout-account" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-extrabold transition">
+        Sair da Conta
+      </button>
     </div>
 
     <!-- NAVEGAÇÃO DO PAINEL -->
@@ -705,7 +721,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm col-span-2 lg:col-span-1">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Rejeição</div>
           <div id="kpi-rejection" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0%</div>
-          <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Não Gostei)</div>
+          <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Desgostei)</div>
         </div>
       </div>
 
@@ -1026,6 +1042,7 @@
 
     const MASTER_ADMIN_EMAIL = 'paula.holz@ifms.edu.br';
     const STORAGE_KEY = 'nutriacao_ifms_coxim_prod_v1';
+    const SAVED_AUTH_KEY = 'nutriacao_ifms_saved_auth_v1';
     const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const MONTHS_PT = {
       '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
@@ -1037,8 +1054,8 @@
       { score: 5, emoji: '😍', label: 'Gostei muito', color: 'border-emerald-500 bg-emerald-50 text-emerald-900' },
       { score: 4, emoji: '😊', label: 'Gostei', color: 'border-lime-500 bg-lime-50 text-lime-900' },
       { score: 3, emoji: '😐', label: 'Indiferente', color: 'border-amber-400 bg-amber-50 text-amber-900' },
-      { score: 2, emoji: '🙁', label: 'Não Gostei', color: 'border-orange-500 bg-orange-50 text-orange-900' },
-      { score: 1, emoji: '😣', label: 'Detestei', color: 'border-red-500 bg-red-50 text-red-900' }
+      { score: 2, emoji: '🙁', label: 'Desgostei', color: 'border-orange-500 bg-orange-50 text-orange-900' },
+      { score: 1, emoji: '😣', label: 'Desgostei muito', color: 'border-red-500 bg-red-50 text-red-900' }
     ];
 
     const DEFAULT_DATA = {
@@ -1065,6 +1082,42 @@
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
+    }
+
+    function getSavedAuth() {
+      try {
+        const raw = localStorage.getItem(SAVED_AUTH_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function persistAuthSession(session, password, autoOpen = true) {
+      try {
+        localStorage.setItem(SAVED_AUTH_KEY, JSON.stringify({
+          role: session.role,
+          email: session.email || '',
+          name: session.name || '',
+          password: password || '',
+          autoOpen
+        }));
+      } catch {}
+    }
+
+    function setSavedAuthAutoOpen(autoOpen) {
+      const saved = getSavedAuth();
+      if (!saved) return;
+      saved.autoOpen = autoOpen;
+      try {
+        localStorage.setItem(SAVED_AUTH_KEY, JSON.stringify(saved));
+      } catch {}
+    }
+
+    function clearSavedAuth() {
+      try {
+        localStorage.removeItem(SAVED_AUTH_KEY);
+      } catch {}
     }
 
     async function saveAllData() {
@@ -1096,8 +1149,30 @@
 
       const userRecord = appData.users.find(u => u.email === currentSession.email && u.role === currentSession.role);
       if (!userRecord || userRecord.status !== 'ACTIVE') {
-        exitToStudentView();
+        clearSavedAuth();
+        exitToStudentView(false);
         showToast('Seu acesso foi suspenso ou removido pela Administração.', 'err');
+      }
+    }
+
+    function tryRestoreSavedSession() {
+      const saved = getSavedAuth();
+      if (!saved || !saved.autoOpen) return;
+
+      if (saved.role === 'VIEWER') {
+        if (saved.password === (appData.viewerPassword || 'consulta2026')) {
+          currentSession = { role: 'VIEWER', email: null, name: 'Consulta' };
+          openAdminPanel();
+        }
+        return;
+      }
+
+      if (saved.email && saved.password) {
+        const user = appData.users.find(u => u.email === saved.email && u.role === saved.role);
+        if (user && user.password === saved.password && user.status === 'ACTIVE') {
+          currentSession = { role: user.role, email: user.email, name: user.name };
+          openAdminPanel();
+        }
       }
     }
 
@@ -1123,7 +1198,11 @@
                 responses: Array.isArray(cloud.responses) ? cloud.responses : []
               };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-              checkSessionValidity();
+              if (!currentSession) {
+                tryRestoreSavedSession();
+              } else {
+                checkSessionValidity();
+              }
               renderStudentView();
               if (!document.getElementById('admin-view').classList.contains('hidden')) {
                 renderAdminPanel();
@@ -1378,7 +1457,7 @@
 
       emailLabel.textContent = 'E-mail de Acesso (Institucional ou Pessoal)';
       emailInput.placeholder = 'seu.email@exemplo.com';
-      nameInput.placeholder = role === 'ADMIN' ? 'Ex: Paula Holz' : 'Nome completo do(a) cadastrador(a)';
+      nameInput.placeholder = role === 'ADMIN' ? 'Digite seu nome completo' : 'Nome completo do(a) cadastrador(a)';
     }
 
     document.getElementById('auth-mode-login-btn').addEventListener('click', () => switchAuthModalMode('login'));
@@ -1391,13 +1470,41 @@
       r.addEventListener('change', updateRegisterFieldsByRole);
     });
 
+    document.getElementById('btn-clear-saved-login').addEventListener('click', () => {
+      clearSavedAuth();
+      document.getElementById('form-admin-login').reset();
+      document.getElementById('btn-clear-saved-login').classList.add('hidden');
+      updateLoginFieldsByRole();
+      showToast('Dados salvos removidos. Digite outro e-mail.');
+    });
+
     document.getElementById('btn-open-admin').addEventListener('click', () => {
       document.getElementById('form-admin-login').reset();
       document.getElementById('form-admin-register').reset();
       switchAuthModalMode('login');
+
+      const saved = getSavedAuth();
+      const clearBtn = document.getElementById('btn-clear-saved-login');
+      if (saved && saved.role) {
+        const radio = document.querySelector(`input[name="login-role"][value="${saved.role}"]`);
+        if (radio) radio.checked = true;
+        if (saved.email) {
+          document.getElementById('login-email-input').value = saved.email;
+          clearBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+        document.getElementById('remember-login-checkbox').checked = true;
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
       updateLoginFieldsByRole();
       updateRegisterFieldsByRole();
       document.getElementById('admin-login-modal').classList.remove('hidden');
+      if (saved && saved.email) {
+        setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+      }
     });
 
     document.getElementById('close-admin-modal').addEventListener('click', () => {
@@ -1405,8 +1512,6 @@
     });
 
     // SUBMISSÃO DO CADASTRO / PRIMEIRO ACESSO
-    // Inicialmente apenas paula.holz@ifms.edu.br entra ativa; os demais entram PENDING
-    // e passam a poder ser aceitos pela Paula ou por qualquer Administrador já aprovado.
     document.getElementById('form-admin-register').addEventListener('submit', async (e) => {
       e.preventDefault();
       const role = document.querySelector('input[name="reg-role"]:checked')?.value || 'ADMIN';
@@ -1449,11 +1554,13 @@
 
       if (isMaster) {
         currentSession = { role: 'ADMIN', email, name };
+        persistAuthSession(currentSession, pwd, true);
         document.getElementById('admin-login-modal').classList.add('hidden');
         openAdminPanel();
-        showToast('Bem-vinda, Paula! Conta Administradora Principal ativada com sucesso.');
+        showToast('Bem-vinda! Conta Administradora Principal ativada com sucesso.');
       } else {
         switchAuthModalMode('login');
+        document.getElementById('login-email-input').value = email;
         showToast('Cadastro enviado! Aguarde a aprovação de um Administrador para acessar.');
       }
     });
@@ -1464,6 +1571,7 @@
       const role = document.querySelector('input[name="login-role"]:checked')?.value || 'ADMIN';
       const email = document.getElementById('login-email-input').value.trim().toLowerCase();
       const pwd = document.getElementById('admin-password-input').value;
+      const remember = document.getElementById('remember-login-checkbox').checked;
       const errEl = document.getElementById('admin-login-error');
 
       if (role === 'VIEWER') {
@@ -1473,6 +1581,8 @@
           return;
         }
         currentSession = { role: 'VIEWER', email: null, name: 'Consulta' };
+        if (remember) persistAuthSession(currentSession, pwd, true);
+        else clearSavedAuth();
         errEl.classList.add('hidden');
         document.getElementById('admin-login-modal').classList.add('hidden');
         openAdminPanel();
@@ -1513,6 +1623,8 @@
       }
 
       currentSession = { role: user.role, email: user.email, name: user.name };
+      if (remember) persistAuthSession(currentSession, pwd, true);
+      else clearSavedAuth();
       errEl.classList.add('hidden');
       document.getElementById('admin-login-modal').classList.add('hidden');
       openAdminPanel();
@@ -1549,10 +1661,12 @@
         roleDesc.textContent = '• Acesso completo para cadastrar cardápios, visualizar relatórios e aprovar novos acessos.';
       }
 
+      // Bloqueia totalmente relatórios, comentários, usuários e botões para o Cadastrador
       document.getElementById('tab-btn-indicadores').classList.toggle('hidden', isChef);
       document.getElementById('tab-btn-comentarios').classList.toggle('hidden', isChef);
       document.getElementById('tab-btn-config').classList.toggle('hidden', !isAdmin);
       document.getElementById('admin-action-buttons').classList.toggle('hidden', isChef);
+      document.getElementById('admin-navbar').classList.toggle('hidden', isChef);
 
       document.getElementById('admin-create-cardapio-box').classList.toggle('hidden', !canManageMenus());
       const listBox = document.getElementById('admin-list-cardapios-box');
@@ -1572,8 +1686,8 @@
 
     function activateAdminTab(target) {
       if (!currentSession) return;
+      if (currentSession.role === 'CHEF') target = 'cardapios';
       if (target === 'config' && currentSession.role !== 'ADMIN') return;
-      if (currentSession.role === 'CHEF' && target !== 'cardapios') return;
 
       document.querySelectorAll('.admin-tab-btn').forEach(b => {
         const active = b.dataset.adminTab === target;
@@ -1586,8 +1700,13 @@
       });
     }
 
-    function exitToStudentView() {
+    function exitToStudentView(keepSavedEmail = true) {
       currentSession = null;
+      if (keepSavedEmail) {
+        setSavedAuthAutoOpen(false);
+      } else {
+        clearSavedAuth();
+      }
       document.getElementById('admin-view').classList.add('hidden');
       document.getElementById('student-view').classList.remove('hidden');
       document.getElementById('btn-switch-student').classList.add('hidden');
@@ -1597,7 +1716,11 @@
       renderStudentView();
     }
 
-    document.getElementById('btn-switch-student').addEventListener('click', exitToStudentView);
+    document.getElementById('btn-switch-student').addEventListener('click', () => exitToStudentView(true));
+    document.getElementById('btn-logout-account').addEventListener('click', () => {
+      exitToStudentView(false);
+      showToast('Você saiu da sua conta.');
+    });
 
     document.querySelectorAll('.admin-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => activateAdminTab(btn.dataset.adminTab));
@@ -1745,6 +1868,9 @@
       const u = appData.users.find(item => item.id === userId);
       if (!u || newPwd.length < 4) return;
       u.password = newPwd;
+      if (currentSession.email === u.email && currentSession.role === u.role && getSavedAuth()) {
+        persistAuthSession(currentSession, newPwd, true);
+      }
       await saveAllData();
       document.getElementById('reset-user-pwd-modal').classList.add('hidden');
       showToast(`Senha de ${u.name} atualizada!`);
@@ -2495,7 +2621,7 @@
       lines.push(['Indice de Satisfacao (Media 1 a 5)', m.avg.toFixed(2).replace('.', ','), 'Escala hedonica de 5 pontos']);
       lines.push(['Indice de Aprovacao (Notas 4 e 5)', `${m.approvalPct}%`, m.approvalPct >= 85 ? 'ATENDIDO (Meta PNAE >= 85%)' : 'ABAIXO DA META PNAE (85%)']);
       lines.push(['Indice de Indiferenca (Nota 3)', `${m.neutralPct}%`, 'Respostas neutras']);
-      lines.push(['Indice de Rejeicao (Notas 1 e 2)', `${m.rejectionPct}%`, 'Não Gostei / Detestei']);
+      lines.push(['Indice de Rejeicao (Notas 1 e 2)', `${m.rejectionPct}%`, 'Desgostei / Desgostei muito']);
       lines.push(['Dias Servidos no Periodo', m.targetSurveys.length, 'Dias com cardapio cadastrado no periodo']);
       lines.push([]);
 
@@ -2584,6 +2710,7 @@
     }
 
     document.getElementById('new-survey-date').value = new Date().toISOString().slice(0, 10);
+    tryRestoreSavedSession();
     renderStudentView();
     initFirebase();
   </script>

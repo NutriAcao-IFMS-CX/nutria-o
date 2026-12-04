@@ -245,59 +245,6 @@
     </div>
   </div>
 
-  <!-- MODAL LANÇAR QUANTITATIVO DE REFEIÇÕES SERVIDAS E REPETIÇÕES -->
-  <div id="meals-count-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Controle de Produção</span>
-          <h3 id="meals-modal-title" class="text-base font-extrabold text-slate-900 mt-1">Refeições Servidas</h3>
-        </div>
-        <button type="button" id="close-meals-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="form-meals-count" class="mt-4 space-y-4">
-        <input type="hidden" id="meals-survey-id" />
-
-        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
-          <div class="text-xs font-extrabold text-amber-950">☀️ Período da Manhã</div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Refeições Servidas</label>
-              <input type="number" min="0" id="meals-morning-served" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-800 outline-none focus:border-emerald-600" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Repetições</label>
-              <input type="number" min="0" id="meals-morning-repeats" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-800 outline-none focus:border-emerald-600" />
-            </div>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
-          <div class="text-xs font-extrabold text-sky-950">🌤️ Período da Tarde</div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Refeições Servidas</label>
-              <input type="number" min="0" id="meals-afternoon-served" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-800 outline-none focus:border-emerald-600" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Repetições</label>
-              <input type="number" min="0" id="meals-afternoon-repeats" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-800 outline-none focus:border-emerald-600" />
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" id="cancel-meals-modal" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-700/20">
-            Salvar Quantitativos
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- CABEÇALHO SUPERIOR -->
   <header class="ifms-gradient text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
@@ -420,17 +367,23 @@
           <label class="block text-sm font-extrabold text-slate-800 mb-2.5">
             3. Em qual turno você merendou? <span class="text-red-500">*</span>
           </label>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="student-shift" value="Manhã" required class="peer sr-only" />
-              <div class="py-3 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
+              <div class="py-3 px-2 sm:px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
                 ☀️ Manhã
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="student-shift" value="Tarde" class="peer sr-only" />
-              <div class="py-3 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
+              <div class="py-3 px-2 sm:px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-950 transition">
                 🌤️ Tarde
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="student-shift" value="Noite" class="peer sr-only" />
+              <div class="py-3 px-2 sm:px-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-indigo-950 transition">
+                🌙 Noite
               </div>
             </label>
           </div>
@@ -523,7 +476,7 @@
           📊 Relatórios & Ranking
         </button>
         <button data-admin-tab="cardapios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-          📅 Cardápios & Quantitativos
+          📅 Cardápios da Semana
         </button>
         <button data-admin-tab="comentarios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           💬 Comentários
@@ -565,8 +518,15 @@
             <option value="MONTH">🗓️ Relatório por Mês</option>
           </select>
 
-          <select id="filter-survey-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none max-w-[260px]"></select>
+          <select id="filter-survey-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none max-w-[240px]"></select>
           <select id="filter-month-select" class="hidden px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none"></select>
+
+          <select id="filter-shift-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+            <option value="ALL">Todos os Turnos</option>
+            <option value="Manhã">☀️ Manhã</option>
+            <option value="Tarde">🌤️ Tarde</option>
+            <option value="Noite">🌙 Noite</option>
+          </select>
 
           <select id="filter-course-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
             <option value="ALL">Todos os Cursos</option>
@@ -584,7 +544,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Avaliações Anônimas</div>
           <div id="kpi-responses" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">Participações registradas</div>
+          <div id="kpi-shifts-breakdown" class="text-[11px] text-slate-500 mt-1">Manhã: 0 • Tarde: 0 • Noite: 0</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Satisfação</div>
@@ -605,42 +565,6 @@
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Rejeição</div>
           <div id="kpi-rejection" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0%</div>
           <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Desgostei)</div>
-        </div>
-      </div>
-
-      <!-- CARDS DE QUANTITATIVO DE REFEIÇÕES SERVIDAS E REPETIÇÕES -->
-      <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-800">🍽️ Quantitativo de Refeições Servidas & Repetições</h3>
-            <p class="text-xs text-slate-500">Consolidado da produção do refeitório no período selecionado (Manhã + Tarde).</p>
-          </div>
-          <span id="kpi-adapted-summary" class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-            0 dias adaptados
-          </span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-          <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70">
-            <div class="text-xs font-extrabold text-amber-950">☀️ Turno da Manhã</div>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span class="text-xs text-slate-600">Servidas: <strong id="kpi-meals-morning" class="text-base text-slate-900">0</strong></span>
-              <span class="text-xs text-slate-600">Repetições: <strong id="kpi-repeats-morning" class="text-base text-amber-800">0</strong></span>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-200/70">
-            <div class="text-xs font-extrabold text-sky-950">🌤️ Turno da Tarde</div>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span class="text-xs text-slate-600">Servidas: <strong id="kpi-meals-afternoon" class="text-base text-slate-900">0</strong></span>
-              <span class="text-xs text-slate-600">Repetições: <strong id="kpi-repeats-afternoon" class="text-base text-sky-800">0</strong></span>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
-            <div class="text-xs font-extrabold text-emerald-950">📦 Total Geral do Período</div>
-            <div class="mt-1.5 flex items-baseline justify-between">
-              <span class="text-xs text-slate-700">Total Geral: <strong id="kpi-meals-total" class="text-lg text-emerald-800">0</strong></span>
-              <span class="text-[11px] text-slate-500">(Servidas + Repetições)</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -671,9 +595,14 @@
 
       <!-- TABELA DETALHADA DOS CARDÁPIOS SERVIDOS NO PERÍODO -->
       <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-        <div class="pb-4 border-b border-slate-100">
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-800">📋 Relatório dos Cardápios Servidos no Período (Original × Adaptado)</h3>
-          <p class="text-xs text-slate-500">Histórico detalhado dos cardápios executados, sinalização de adaptação e produção diária.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">📋 Relatório dos Cardápios Servidos no Período (Original × Adaptado)</h3>
+            <p class="text-xs text-slate-500">Histórico detalhado dos cardápios executados, sinalização de adaptação e avaliações por turno.</p>
+          </div>
+          <span id="kpi-adapted-summary" class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+            0 dias adaptados
+          </span>
         </div>
         <div class="mt-4 overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -682,9 +611,10 @@
                 <th class="py-2.5 px-3">Data / Dia</th>
                 <th class="py-2.5 px-3">Status</th>
                 <th class="py-2.5 px-3">Cardápio & Preparações</th>
-                <th class="py-2.5 px-3 text-right">Manhã (Serv. / Rep.)</th>
-                <th class="py-2.5 px-3 text-right">Tarde (Serv. / Rep.)</th>
-                <th class="py-2.5 px-3 text-right">Total</th>
+                <th class="py-2.5 px-3 text-center">Manhã</th>
+                <th class="py-2.5 px-3 text-center">Tarde</th>
+                <th class="py-2.5 px-3 text-center">Noite</th>
+                <th class="py-2.5 px-3 text-right">Avaliações</th>
               </tr>
             </thead>
             <tbody id="period-menus-table-body" class="divide-y divide-slate-100"></tbody>
@@ -703,7 +633,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS, ADAPTAÇÕES E QUANTITATIVOS          -->
+    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS E ADAPTAÇÕES                         -->
     <!-- =================================================================== -->
     <section id="admin-tab-cardapios" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
       <!-- FORMULÁRIO DE CADASTRO (APENAS ADMINISTRADOR) -->
@@ -748,23 +678,27 @@
       <!-- LISTA DE CARDÁPIOS CADASTRADOS -->
       <div id="admin-list-cardapios-box" class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
         <div class="pb-3 border-b border-slate-100">
-          <h3 class="text-lg font-extrabold text-slate-800">Cardápios Cadastrados & Refeições Servidas</h3>
-          <p class="text-xs text-slate-500">Edite pratos, adicione novas preparações ou lance as refeições servidas de cada dia.</p>
+          <h3 class="text-lg font-extrabold text-slate-800">Cardápios Cadastrados</h3>
+          <p class="text-xs text-slate-500">Edite pratos, adicione novas preparações ou controle a exibição de cada dia.</p>
         </div>
         <div id="surveys-list-container" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- SUB-ABA 3: COMENTÁRIOS DOS ESTUDANTES -->
+    <!-- =================================================================== -->
+    <!-- SUB-ABA 3: COMENTÁRIOS DOS ESTUDANTES                               -->
+    <!-- =================================================================== -->
     <section id="admin-tab-comentarios" class="admin-tab-panel hidden bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 no-print">
       <div class="pb-3 border-b border-slate-100">
         <h3 class="text-lg font-extrabold text-slate-800">Comentários, Elogios & Sugestões de Melhoria</h3>
-        <p class="text-xs text-slate-500">Exibindo relatos do período selecionado na aba Relatórios (Dia ou Mês).</p>
+        <p class="text-xs text-slate-500">Exibindo relatos do período, turno e curso selecionados na aba Relatórios.</p>
       </div>
       <div id="comments-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- SUB-ABA 4: CONFIGURAÇÃO DE SENHAS (APENAS ADMINISTRADOR) -->
+    <!-- =================================================================== -->
+    <!-- SUB-ABA 4: CONFIGURAÇÃO DE SENHAS (APENAS ADMINISTRADOR)            -->
+    <!-- =================================================================== -->
     <section id="admin-tab-config" class="admin-tab-panel hidden max-w-xl bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6 no-print">
       <div>
         <h3 class="text-lg font-extrabold text-slate-800">Senhas de Acesso da Gestão</h3>
@@ -799,12 +733,12 @@
         <p id="print-doc-period" class="text-xs font-bold text-emerald-900 mt-0.5">Período: —</p>
       </div>
       <div class="text-right text-[10px] text-slate-500">
-        <div>Filtro de Curso: <strong id="print-doc-course" class="text-slate-800">Todos</strong></div>
+        <div>Turno: <strong id="print-doc-shift" class="text-slate-800">Todos</strong> • Curso: <strong id="print-doc-course" class="text-slate-800">Todos</strong></div>
         <div>Emitido em: <strong id="print-doc-date" class="text-slate-800">—</strong></div>
       </div>
     </div>
 
-    <!-- BLOCO 1: RESUMO EXECUTIVO (ACEITABILIDADE PNAE + PRODUÇÃO) -->
+    <!-- BLOCO 1: RESUMO EXECUTIVO (ACEITABILIDADE PNAE + PARTICIPAÇÃO POR TURNO) -->
     <div class="grid grid-cols-2 gap-3 mb-4">
       <div class="border border-slate-300 rounded-lg p-2.5">
         <div class="text-[10px] font-extrabold uppercase text-slate-600 border-b border-slate-200 pb-1 mb-1.5">1. Indicadores de Aceitabilidade (PNAE ≥ 85%)</div>
@@ -816,11 +750,11 @@
         </div>
       </div>
       <div class="border border-slate-300 rounded-lg p-2.5">
-        <div class="text-[10px] font-extrabold uppercase text-slate-600 border-b border-slate-200 pb-1 mb-1.5">2. Produção do Refeitório & Adaptações</div>
+        <div class="text-[10px] font-extrabold uppercase text-slate-600 border-b border-slate-200 pb-1 mb-1.5">2. Participação por Turno & Adaptações</div>
         <div class="grid grid-cols-2 gap-y-1 text-[11px]">
-          <span>Manhã (Servidas / Rep.):</span><strong id="print-kpi-morning" class="text-right">0 / 0</strong>
-          <span>Tarde (Servidas / Rep.):</span><strong id="print-kpi-afternoon" class="text-right">0 / 0</strong>
-          <span>Total Geral Refeições:</span><strong id="print-kpi-total-meals" class="text-right">0</strong>
+          <span>Turno da Manhã:</span><strong id="print-kpi-shift-morning" class="text-right">0 avaliações</strong>
+          <span>Turno da Tarde:</span><strong id="print-kpi-shift-afternoon" class="text-right">0 avaliações</strong>
+          <span>Turno da Noite:</span><strong id="print-kpi-shift-night" class="text-right">0 avaliações</strong>
           <span>Execução do Cardápio:</span><strong id="print-kpi-adapted" class="text-right">0 adaptados</strong>
         </div>
       </div>
@@ -840,15 +774,16 @@
 
     <!-- BLOCO 3: TABELA CONSOLIDADA DE CARDÁPIOS SERVIDOS NO PERÍODO -->
     <div class="mb-4">
-      <div class="text-[10px] font-extrabold uppercase text-slate-700 mb-1">5. Execução dos Cardápios no Período (Original × Adaptado & Quantitativos)</div>
+      <div class="text-[10px] font-extrabold uppercase text-slate-700 mb-1">5. Execução dos Cardápios no Período (Original × Adaptado & Avaliações por Turno)</div>
       <table class="w-full border-collapse border border-slate-300 text-[10px]">
         <thead>
           <tr class="bg-slate-100 text-slate-700">
             <th class="border border-slate-300 py-1 px-2 text-left">Data</th>
             <th class="border border-slate-300 py-1 px-2 text-left">Status</th>
             <th class="border border-slate-300 py-1 px-2 text-left">Preparações Servidas</th>
-            <th class="border border-slate-300 py-1 px-2 text-right">Manhã (S/R)</th>
-            <th class="border border-slate-300 py-1 px-2 text-right">Tarde (S/R)</th>
+            <th class="border border-slate-300 py-1 px-2 text-center">Manhã</th>
+            <th class="border border-slate-300 py-1 px-2 text-center">Tarde</th>
+            <th class="border border-slate-300 py-1 px-2 text-center">Noite</th>
             <th class="border border-slate-300 py-1 px-2 text-right">Total</th>
           </tr>
         </thead>
@@ -1275,11 +1210,11 @@
       if (isViewer) {
         roleBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-extrabold';
         roleBadge.textContent = '👁️ Perfil Consulta / Gestora do Contrato (Somente Leitura)';
-        roleDesc.textContent = 'Visualização de relatórios, cardápios adaptados, quantitativos e exportação sem alteração de dados.';
+        roleDesc.textContent = 'Visualização de relatórios, cardápios adaptados e exportação sem alteração de dados.';
       } else {
         roleBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold';
         roleBadge.textContent = '🛠️ Perfil Administrador';
-        roleDesc.textContent = 'Acesso completo para cadastrar/editar cardápios, lançar refeições servidas e gerenciar senhas.';
+        roleDesc.textContent = 'Acesso completo para cadastrar/editar cardápios, sinalizar adaptações e gerenciar senhas.';
       }
 
       document.getElementById('tab-btn-config').classList.toggle('hidden', isViewer);
@@ -1405,6 +1340,7 @@
 
     function getSelectedPeriodData() {
       const mode = document.getElementById('filter-mode-select').value;
+      const shiftFilter = document.getElementById('filter-shift-select').value;
       const courseFilter = document.getElementById('filter-course-select').value;
 
       let targetSurveys = [];
@@ -1428,28 +1364,25 @@
       const targetIds = new Set(targetSurveys.map(s => s.id));
       const filteredResponses = appData.responses.filter(r => {
         const matchPeriod = targetIds.has(r.surveyId);
+        const matchShift = shiftFilter === 'ALL' || r.shift === shiftFilter;
         const matchCourse = courseFilter === 'ALL' || r.course === courseFilter;
-        return matchPeriod && matchCourse;
+        return matchPeriod && matchShift && matchCourse;
       });
 
-      return { mode, targetSurveys, filteredResponses, periodLabel, courseFilter };
+      return { mode, targetSurveys, filteredResponses, periodLabel, shiftFilter, courseFilter };
     }
 
     function computeMetrics() {
-      const { mode, targetSurveys, filteredResponses, periodLabel, courseFilter } = getSelectedPeriodData();
+      const { mode, targetSurveys, filteredResponses, periodLabel, shiftFilter, courseFilter } = getSelectedPeriodData();
 
-      let morningServed = 0, morningRepeats = 0, afternoonServed = 0, afternoonRepeats = 0, adaptedDaysCount = 0;
-
+      let adaptedDaysCount = 0;
       targetSurveys.forEach(s => {
         if (s.adapted) adaptedDaysCount++;
-        const mc = s.mealsCount || {};
-        morningServed += Number(mc.morningServed || 0);
-        morningRepeats += Number(mc.morningRepeats || 0);
-        afternoonServed += Number(mc.afternoonServed || 0);
-        afternoonRepeats += Number(mc.afternoonRepeats || 0);
       });
 
-      const totalMealsOverall = morningServed + morningRepeats + afternoonServed + afternoonRepeats;
+      const morningCount = filteredResponses.filter(r => r.shift === 'Manhã').length;
+      const afternoonCount = filteredResponses.filter(r => r.shift === 'Tarde').length;
+      const nightCount = filteredResponses.filter(r => r.shift === 'Noite').length;
 
       let allValidScores = [];
       filteredResponses.forEach(r => {
@@ -1499,8 +1432,8 @@
       const leastLiked = [...evaluatedDishes].sort((a, b) => a.appRate - b.appRate || a.mean - b.mean).slice(0, 5);
 
       return {
-        mode, targetSurveys, filteredResponses, periodLabel, courseFilter,
-        morningServed, morningRepeats, afternoonServed, afternoonRepeats, totalMealsOverall, adaptedDaysCount,
+        mode, targetSurveys, filteredResponses, periodLabel, shiftFilter, courseFilter,
+        adaptedDaysCount, morningCount, afternoonCount, nightCount,
         totalVotes, avg, approvalPct, neutralPct, rejectionPct, dishStats, evaluatedDishes, topLiked, leastLiked
       };
     }
@@ -1516,16 +1449,12 @@
         adaptedTag.classList.add('hidden');
       }
 
-      document.getElementById('kpi-meals-morning').textContent = m.morningServed;
-      document.getElementById('kpi-repeats-morning').textContent = m.morningRepeats;
-      document.getElementById('kpi-meals-afternoon').textContent = m.afternoonServed;
-      document.getElementById('kpi-repeats-afternoon').textContent = m.afternoonRepeats;
-      document.getElementById('kpi-meals-total').textContent = m.totalMealsOverall;
       document.getElementById('kpi-adapted-summary').textContent = m.mode === 'DAY'
         ? (m.targetSurveys[0]?.adapted ? '🔄 Cardápio Adaptado' : '✅ Cardápio Original')
         : `🔄 ${m.adaptedDaysCount} de ${m.targetSurveys.length} dias adaptados`;
 
       document.getElementById('kpi-responses').textContent = m.filteredResponses.length;
+      document.getElementById('kpi-shifts-breakdown').textContent = `Manhã: ${m.morningCount} • Tarde: ${m.afternoonCount} • Noite: ${m.nightCount}`;
       document.getElementById('kpi-satisfaction').textContent = m.avg.toFixed(1).replace('.', ',');
       document.getElementById('kpi-approval').textContent = `${m.approvalPct}%`;
       document.getElementById('kpi-neutral').textContent = `${m.neutralPct}%`;
@@ -1598,11 +1527,13 @@
 
       const tableBody = document.getElementById('period-menus-table-body');
       if (m.targetSurveys.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-400">Nenhum cardápio cadastrado neste período.</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">Nenhum cardápio cadastrado neste período.</td></tr>';
       } else {
         tableBody.innerHTML = m.targetSurveys.map(s => {
-          const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
-          const dayTotal = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
+          const dayResps = m.filteredResponses.filter(r => r.surveyId === s.id);
+          const mVotes = dayResps.filter(r => r.shift === 'Manhã').length;
+          const aVotes = dayResps.filter(r => r.shift === 'Tarde').length;
+          const nVotes = dayResps.filter(r => r.shift === 'Noite').length;
           return `
             <tr class="hover:bg-slate-50/80">
               <td class="py-3 px-3 font-extrabold text-slate-800 whitespace-nowrap">${formatDateBR(s.date)} (${getWeekdayShort(s.date)})</td>
@@ -1615,9 +1546,10 @@
                 <div class="font-bold text-slate-900">${escapeHtml(s.title)}</div>
                 <div class="text-[11px] text-slate-500">${s.dishes.map(d => escapeHtml(d.name)).join(' • ')}</div>
               </td>
-              <td class="py-3 px-3 text-right whitespace-nowrap text-slate-700">${mc.morningServed || 0} / ${mc.morningRepeats || 0}</td>
-              <td class="py-3 px-3 text-right whitespace-nowrap text-slate-700">${mc.afternoonServed || 0} / ${mc.afternoonRepeats || 0}</td>
-              <td class="py-3 px-3 text-right whitespace-nowrap font-extrabold text-emerald-900">${dayTotal}</td>
+              <td class="py-3 px-3 text-center whitespace-nowrap text-slate-700">${mVotes}</td>
+              <td class="py-3 px-3 text-center whitespace-nowrap text-slate-700">${aVotes}</td>
+              <td class="py-3 px-3 text-center whitespace-nowrap text-slate-700">${nVotes}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap font-extrabold text-emerald-900">${dayResps.length}</td>
             </tr>
           `;
         }).join('');
@@ -1629,7 +1561,8 @@
     // POPULA O DOCUMENTO COMPACTO DE IMPRESSÃO A4
     function populateOfficialPrintDocument(m) {
       document.getElementById('print-doc-period').textContent = m.periodLabel || '—';
-      document.getElementById('print-doc-course').textContent = m.courseFilter === 'ALL' ? 'Todos os Cursos/Períodos' : m.courseFilter;
+      document.getElementById('print-doc-shift').textContent = m.shiftFilter === 'ALL' ? 'Todos' : m.shiftFilter;
+      document.getElementById('print-doc-course').textContent = m.courseFilter === 'ALL' ? 'Todos' : m.courseFilter;
       document.getElementById('print-doc-date').textContent = new Date().toLocaleDateString('pt-BR');
 
       document.getElementById('print-kpi-resp').textContent = m.filteredResponses.length;
@@ -1637,9 +1570,9 @@
       document.getElementById('print-kpi-app').textContent = `${m.approvalPct}% (${m.totalVotes === 0 ? 'Sem votos' : m.approvalPct >= 85 ? 'Aprovado PNAE' : 'Abaixo da Meta'})`;
       document.getElementById('print-kpi-neu-rej').textContent = `${m.neutralPct}% / ${m.rejectionPct}%`;
 
-      document.getElementById('print-kpi-morning').textContent = `${m.morningServed} / ${m.morningRepeats}`;
-      document.getElementById('print-kpi-afternoon').textContent = `${m.afternoonServed} / ${m.afternoonRepeats}`;
-      document.getElementById('print-kpi-total-meals').textContent = m.totalMealsOverall;
+      document.getElementById('print-kpi-shift-morning').textContent = `${m.morningCount} avaliações`;
+      document.getElementById('print-kpi-shift-afternoon').textContent = `${m.afternoonCount} avaliações`;
+      document.getElementById('print-kpi-shift-night').textContent = `${m.nightCount} avaliações`;
       document.getElementById('print-kpi-adapted').textContent = `${m.adaptedDaysCount} de ${m.targetSurveys.length} dias adaptados`;
 
       document.getElementById('print-top-liked').innerHTML = m.topLiked.length
@@ -1652,20 +1585,23 @@
 
       document.getElementById('print-menus-tbody').innerHTML = m.targetSurveys.length
         ? m.targetSurveys.map(s => {
-            const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
-            const total = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
+            const dayResps = m.filteredResponses.filter(r => r.surveyId === s.id);
+            const mVotes = dayResps.filter(r => r.shift === 'Manhã').length;
+            const aVotes = dayResps.filter(r => r.shift === 'Tarde').length;
+            const nVotes = dayResps.filter(r => r.shift === 'Noite').length;
             return `
               <tr>
                 <td class="border border-slate-300 py-1 px-2 whitespace-nowrap font-bold">${formatDateBR(s.date)} (${getWeekdayShort(s.date)})</td>
                 <td class="border border-slate-300 py-1 px-2 whitespace-nowrap">${s.adapted ? 'Adaptado' : 'Original'}</td>
                 <td class="border border-slate-300 py-1 px-2"><strong>${escapeHtml(s.title)}:</strong> ${s.dishes.map(d => escapeHtml(d.name)).join(', ')}</td>
-                <td class="border border-slate-300 py-1 px-2 text-right whitespace-nowrap">${mc.morningServed || 0}/${mc.morningRepeats || 0}</td>
-                <td class="border border-slate-300 py-1 px-2 text-right whitespace-nowrap">${mc.afternoonServed || 0}/${mc.afternoonRepeats || 0}</td>
-                <td class="border border-slate-300 py-1 px-2 text-right font-bold">${total}</td>
+                <td class="border border-slate-300 py-1 px-2 text-center whitespace-nowrap">${mVotes}</td>
+                <td class="border border-slate-300 py-1 px-2 text-center whitespace-nowrap">${aVotes}</td>
+                <td class="border border-slate-300 py-1 px-2 text-center whitespace-nowrap">${nVotes}</td>
+                <td class="border border-slate-300 py-1 px-2 text-right font-bold">${dayResps.length}</td>
               </tr>
             `;
           }).join('')
-        : '<tr><td colspan="6" class="border border-slate-300 py-2 text-center text-slate-400">Nenhum cardápio cadastrado.</td></tr>';
+        : '<tr><td colspan="7" class="border border-slate-300 py-2 text-center text-slate-400">Nenhum cardápio cadastrado.</td></tr>';
 
       document.getElementById('print-dishes-tbody').innerHTML = m.dishStats.length
         ? m.dishStats.map((d, idx) => `
@@ -1695,6 +1631,10 @@
       renderKPIsAndRanking();
       renderCommentsList();
     });
+    document.getElementById('filter-shift-select').addEventListener('change', () => {
+      renderKPIsAndRanking();
+      renderCommentsList();
+    });
     document.getElementById('filter-course-select').addEventListener('change', () => {
       renderKPIsAndRanking();
       renderCommentsList();
@@ -1712,9 +1652,10 @@
 
       container.innerHTML = sorted.map(s => {
         const isActive = s.active !== false;
-        const count = appData.responses.filter(r => r.surveyId === s.id).length;
-        const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
-        const totalMeals = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
+        const dayResps = appData.responses.filter(r => r.surveyId === s.id);
+        const mVotes = dayResps.filter(r => r.shift === 'Manhã').length;
+        const aVotes = dayResps.filter(r => r.shift === 'Tarde').length;
+        const nVotes = dayResps.filter(r => r.shift === 'Noite').length;
 
         return `
           <div class="p-4 rounded-2xl border-2 ${isActive ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50 opacity-75'} flex flex-col gap-3">
@@ -1734,9 +1675,6 @@
                   <button type="button" onclick="openEditSurveyModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold transition">
                     ✏️ Editar Cardápio
                   </button>
-                  <button type="button" onclick="openMealsCountModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-extrabold transition">
-                    🍽️ Lançar Refeições
-                  </button>
                   <button type="button" onclick="toggleSurveyActive('${s.id}')" class="px-2.5 py-1.5 rounded-xl ${isActive ? 'bg-slate-200 text-slate-800' : 'bg-emerald-700 text-white'} text-xs font-bold transition">
                     ${isActive ? 'Ocultar' : 'Ativar'}
                   </button>
@@ -1748,9 +1686,8 @@
             </div>
 
             <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-              <span><strong>Manhã:</strong> ${mc.morningServed || 0} servidas + ${mc.morningRepeats || 0} repetições</span>
-              <span><strong>Tarde:</strong> ${mc.afternoonServed || 0} servidas + ${mc.afternoonRepeats || 0} repetições</span>
-              <span class="font-extrabold text-emerald-900">Total: ${totalMeals} refeições • ${count} avaliações</span>
+              <span>☀️ Manhã: <strong>${mVotes}</strong> • 🌤️ Tarde: <strong>${aVotes}</strong> • 🌙 Noite: <strong>${nVotes}</strong></span>
+              <span class="font-extrabold text-emerald-900">Total: ${dayResps.length} avaliações</span>
             </div>
           </div>
         `;
@@ -1833,45 +1770,6 @@
       showToast('Cardápio atualizado com sucesso!');
     });
 
-    // MODAL DE LANÇAMENTO DE REFEIÇÕES SERVIDAS E REPETIÇÕES
-    window.openMealsCountModal = function(surveyId) {
-      if (currentUserRole !== 'ADMIN') return;
-      const s = appData.surveys.find(item => item.id === surveyId);
-      if (!s) return;
-      const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
-
-      document.getElementById('meals-survey-id').value = s.id;
-      document.getElementById('meals-modal-title').textContent = `Refeições Servidas — ${formatDateBR(s.date)} (${getWeekdayShort(s.date)})`;
-      document.getElementById('meals-morning-served').value = mc.morningServed || 0;
-      document.getElementById('meals-morning-repeats').value = mc.morningRepeats || 0;
-      document.getElementById('meals-afternoon-served').value = mc.afternoonServed || 0;
-      document.getElementById('meals-afternoon-repeats').value = mc.afternoonRepeats || 0;
-      document.getElementById('meals-count-modal').classList.remove('hidden');
-    };
-
-    document.getElementById('close-meals-modal').addEventListener('click', () => document.getElementById('meals-count-modal').classList.add('hidden'));
-    document.getElementById('cancel-meals-modal').addEventListener('click', () => document.getElementById('meals-count-modal').classList.add('hidden'));
-
-    document.getElementById('form-meals-count').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (currentUserRole !== 'ADMIN') return;
-      const id = document.getElementById('meals-survey-id').value;
-      const s = appData.surveys.find(item => item.id === id);
-      if (!s) return;
-
-      s.mealsCount = {
-        morningServed: Math.max(0, parseInt(document.getElementById('meals-morning-served').value || '0', 10)),
-        morningRepeats: Math.max(0, parseInt(document.getElementById('meals-morning-repeats').value || '0', 10)),
-        afternoonServed: Math.max(0, parseInt(document.getElementById('meals-afternoon-served').value || '0', 10)),
-        afternoonRepeats: Math.max(0, parseInt(document.getElementById('meals-afternoon-repeats').value || '0', 10))
-      };
-
-      await saveAllData();
-      document.getElementById('meals-count-modal').classList.add('hidden');
-      renderAdminPanel();
-      showToast('Quantitativo de refeições e repetições salvo!');
-    });
-
     window.toggleSurveyActive = async function(id) {
       if (currentUserRole !== 'ADMIN') return;
       const s = appData.surveys.find(item => item.id === id);
@@ -1902,7 +1800,6 @@
       if (!date || !title || lines.length === 0) return;
 
       const existingIdx = appData.surveys.findIndex(s => s.date === date);
-      const prevMeals = existingIdx >= 0 ? appData.surveys[existingIdx].mealsCount : null;
 
       const surveyObj = {
         id: existingIdx >= 0 ? appData.surveys[existingIdx].id : 'surv_' + Date.now(),
@@ -1910,7 +1807,6 @@
         title,
         adapted,
         active: true,
-        mealsCount: prevMeals || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 },
         dishes: lines.map((name, i) => ({ id: `dish_${date}_${i}_${Date.now()}`, name }))
       };
 
@@ -2003,7 +1899,6 @@
         const isAdapted = adaptedCheckbox ? adaptedCheckbox.checked : false;
 
         const existingIdx = appData.surveys.findIndex(s => s.date === iso);
-        const prevMeals = existingIdx >= 0 ? appData.surveys[existingIdx].mealsCount : null;
 
         const surveyObj = {
           id: existingIdx >= 0 ? appData.surveys[existingIdx].id : `surv_${iso}_${Date.now()}_${idx}`,
@@ -2011,7 +1906,6 @@
           title: customTitle,
           adapted: isAdapted,
           active: true,
-          mealsCount: prevMeals || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 },
           dishes: items.map((name, i) => ({ id: `dish_${iso}_${i}_${Date.now()}`, name }))
         };
 
@@ -2036,7 +1930,7 @@
       const withComments = filteredResponses.filter(r => r.liked || r.disliked || (r.tags && r.tags.length > 0));
 
       if (withComments.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 col-span-2 text-center py-8">Nenhum comentário registrado no período selecionado.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400 col-span-2 text-center py-8">Nenhum comentário registrado no filtro selecionado.</p>';
         return;
       }
 
@@ -2071,46 +1965,46 @@
       lines.push(['RELATORIO GERENCIAL DE ALIMENTACAO ESCOLAR - PROJETO NUTRIACAO']);
       lines.push(['Instituicao', 'IFMS - Campus Coxim']);
       lines.push(['Periodo Consultado', clean(m.periodLabel)]);
+      lines.push(['Filtro de Turno', clean(m.shiftFilter === 'ALL' ? 'Todos os Turnos' : m.shiftFilter)]);
       lines.push(['Filtro de Curso/Periodo', clean(m.courseFilter === 'ALL' ? 'Todos os Cursos' : m.courseFilter)]);
       lines.push(['Data de Emissao', new Date().toLocaleDateString('pt-BR')]);
       lines.push([]);
 
       // BLOCO 1: RESUMO EXECUTIVO
-      lines.push(['1. RESUMO EXECUTIVO DE ACEITABILIDADE (PNAE) E PRODUCAO']);
+      lines.push(['1. RESUMO EXECUTIVO DE ACEITABILIDADE (PNAE) E PARTICIPACAO POR TURNO']);
       lines.push(['Indicador', 'Valor', 'Referencia / Observacao']);
       lines.push(['Total de Avaliacoes Anonimas', m.filteredResponses.length, 'Participacoes registradas no periodo']);
+      lines.push(['Participacoes Turno da Manha', m.morningCount, 'Avaliacoes no turno matutino']);
+      lines.push(['Participacoes Turno da Tarde', m.afternoonCount, 'Avaliacoes no turno vespertino']);
+      lines.push(['Participacoes Turno da Noite', m.nightCount, 'Avaliacoes no turno noturno']);
       lines.push(['Indice de Satisfacao (Media 1 a 5)', m.avg.toFixed(2).replace('.', ','), 'Escala hedonica de 5 pontos']);
       lines.push(['Indice de Aprovacao (Notas 4 e 5)', `${m.approvalPct}%`, m.approvalPct >= 85 ? 'ATENDIDO (Meta PNAE >= 85%)' : 'ABAIXO DA META PNAE (85%)']);
       lines.push(['Indice de Indiferenca (Nota 3)', `${m.neutralPct}%`, 'Respostas neutras']);
       lines.push(['Indice de Rejeicao (Notas 1 e 2)', `${m.rejectionPct}%`, 'Desgostei / Desgostei muito']);
       lines.push(['Dias Servidos no Periodo', m.targetSurveys.length, `${m.adaptedDaysCount} dias com cardapio adaptado`]);
-      lines.push(['Manha - Refeicoes Servidas / Repeticoes', `${m.morningServed} / ${m.morningRepeats}`, `Subtotal Manha: ${m.morningServed + m.morningRepeats}`]);
-      lines.push(['Tarde - Refeicoes Servidas / Repeticoes', `${m.afternoonServed} / ${m.afternoonRepeats}`, `Subtotal Tarde: ${m.afternoonServed + m.afternoonRepeats}`]);
-      lines.push(['Total Geral de Refeicoes (Servidas + Repeticoes)', m.totalMealsOverall, 'Soma Manha + Tarde']);
       lines.push([]);
 
-      // BLOCO 2: PRODUCAO DIARIA E EXECUCAO DE CARDAPIOS
-      lines.push(['2. EXECUCAO DIARIA DOS CARDAPIOS (ORIGINAL X ADAPTADO) E QUANTITATIVOS']);
+      // BLOCO 2: EXECUCAO DIARIA DOS CARDAPIOS E AVALIACOES POR TURNO
+      lines.push(['2. EXECUCAO DIARIA DOS CARDAPIOS (ORIGINAL X ADAPTADO) E AVALIACOES POR TURNO']);
       lines.push([
         'Data', 'Dia Semana', 'Titulo do Dia', 'Status Cardapio', 'Preparacoes Servidas',
-        'Manha Servidas', 'Manha Repeticoes', 'Tarde Servidas', 'Tarde Repeticoes', 'Total Refeicoes Dia', 'Qtd Avaliacoes Alunos'
+        'Avaliacoes Manha', 'Avaliacoes Tarde', 'Avaliacoes Noite', 'Total Avaliacoes Dia'
       ]);
       m.targetSurveys.forEach(s => {
-        const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
-        const dayTotal = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
-        const dayRespCount = m.filteredResponses.filter(r => r.surveyId === s.id).length;
+        const dayResps = m.filteredResponses.filter(r => r.surveyId === s.id);
+        const mVotes = dayResps.filter(r => r.shift === 'Manhã').length;
+        const aVotes = dayResps.filter(r => r.shift === 'Tarde').length;
+        const nVotes = dayResps.filter(r => r.shift === 'Noite').length;
         lines.push([
           formatDateBR(s.date),
           getWeekdayShort(s.date),
           clean(s.title),
           s.adapted ? 'Adaptado' : 'Original',
           clean(s.dishes.map(d => d.name).join(' | ')),
-          mc.morningServed || 0,
-          mc.morningRepeats || 0,
-          mc.afternoonServed || 0,
-          mc.afternoonRepeats || 0,
-          dayTotal,
-          dayRespCount
+          mVotes,
+          aVotes,
+          nVotes,
+          dayResps.length
         ]);
       });
       lines.push([]);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NutriAção Avalia | IFMS - Campus Coxim</title>
 
-  <!-- CONFIGURAÇÃO PWA (INSTALAÇÃO NO ANDROID, IPHONE E PC) -->
+  <!-- CONFIGURAÇÃO PWA -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,17 +29,41 @@
       transform: translateY(-3px) scale(1.04);
       box-shadow: 0 10px 20px -5px rgba(21, 128, 61, 0.25);
     }
+
+    /* ESTILO EXCLUSIVO PARA IMPRESSÃO COMPACTA E OFICIAL (A4) */
     @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      .no-print, .screen-only {
+        display: none !important;
+      }
+      .print-only-report {
+        display: block !important;
+      }
+      .print-qr-active .print-only-report {
+        display: none !important;
+      }
+      table {
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
 
   <!-- TOAST -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- MODAL INSTRUÇÕES DE INSTALAÇÃO NO IPHONE (IOS) -->
   <div id="ios-install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
@@ -107,7 +131,7 @@
 
   <!-- MODAL CARTAZ QR CODE FIXO DO APLICATIVO -->
   <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 text-center print-card">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 text-center">
       <div class="flex justify-end no-print">
         <button type="button" id="close-qr-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -131,7 +155,7 @@
         <button type="button" id="btn-copy-link" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
           Copiar Link do App
         </button>
-        <button type="button" onclick="window.print()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+        <button type="button" id="btn-print-qr" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
           Imprimir Cartaz Fixo
         </button>
       </div>
@@ -157,14 +181,64 @@
           <input type="date" id="week-monday-date" required class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800 outline-none" />
         </div>
 
-        <p class="text-xs text-slate-500">Digite as preparações separadas por vírgula e marque se houve adaptação em relação ao cardápio semestral.</p>
+        <p class="text-xs text-slate-500">Informe o título e as preparações separadas por vírgula. Marque "Adaptado" se houver substituição do cardápio semestral.</p>
 
-        <div id="week-days-inputs" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
+        <div id="week-days-inputs" class="space-y-3 max-h-[360px] overflow-y-auto pr-1"></div>
 
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" id="cancel-week-modal" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-700/20">
             Salvar Cardápios da Semana
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR CARDÁPIO CADASTRADO (INCLUIR, REMOVER OU RENOMEAR PREPARAÇÕES) -->
+  <div id="edit-survey-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Edição de Cardápio</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Editar Cardápio & Preparações</h3>
+        </div>
+        <button type="button" id="close-edit-survey-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-edit-survey" class="mt-4 space-y-4">
+        <input type="hidden" id="edit-survey-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Data</label>
+            <input type="date" id="edit-survey-date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Título do Dia</label>
+            <input type="text" id="edit-survey-title" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs font-bold" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/80 border border-amber-200 cursor-pointer">
+          <input type="checkbox" id="edit-survey-adapted" class="w-4 h-4 accent-amber-600 rounded" />
+          <span class="text-xs font-extrabold text-amber-950">🔄 Cardápio Adaptado (Uso exclusivo da Gestão)</span>
+        </label>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Preparações deste Dia</label>
+            <button type="button" id="btn-add-edit-dish" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-extrabold transition">
+              + Adicionar Preparação
+            </button>
+          </div>
+          <div id="edit-dishes-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" id="cancel-edit-survey-modal" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-700/20">
+            Salvar Alterações
           </button>
         </div>
       </form>
@@ -261,7 +335,7 @@
   <!-- ===================================================================== -->
   <!-- TELA 1: AVALIAÇÃO DO ESTUDANTE                                        -->
   <!-- ===================================================================== -->
-  <main id="student-view" class="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+  <main id="student-view" class="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5 no-print">
 
     <!-- SELETOR DE DIA DA SEMANA -->
     <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100 space-y-4">
@@ -278,12 +352,7 @@
       <div id="student-day-pills" class="flex gap-2 overflow-x-auto pb-1"></div>
 
       <div class="pt-2 border-t border-slate-100">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 id="student-survey-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Cardápio do Dia</h1>
-          <span id="student-adapted-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
-            🔄 Cardápio Adaptado
-          </span>
-        </div>
+        <h1 id="student-survey-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Cardápio do Dia</h1>
         <p id="student-survey-subtitle" class="text-xs text-slate-500 mt-0.5">
           Toque no dia acima e avalie cada preparação servida no IFMS - Campus Coxim.
         </p>
@@ -470,14 +539,16 @@
         <button type="button" id="btn-export-excel" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
           Exportar Excel (CSV)
         </button>
-        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
-          Imprimir Relatório
+        <button type="button" id="btn-print-report" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+          Imprimir Relatório Oficial
         </button>
       </div>
     </div>
 
-    <!-- SUB-ABA 1: RELATÓRIOS & RANKING (POR DIA OU POR MÊS) -->
-    <section id="admin-tab-indicadores" class="admin-tab-panel space-y-6">
+    <!-- =================================================================== -->
+    <!-- SUB-ABA 1: RELATÓRIOS & RANKING (VISUALIZAÇÃO EM TELA)              -->
+    <!-- =================================================================== -->
+    <section id="admin-tab-indicadores" class="admin-tab-panel space-y-6 screen-only">
       <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -488,7 +559,7 @@
           </div>
           <p id="report-period-subtitle" class="text-xs text-slate-500 mt-0.5">Indicadores de aceitabilidade (Meta PNAE: aprovação ≥ 85%).</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-2">
           <select id="filter-mode-select" class="px-3 py-2 rounded-xl border-2 border-emerald-600 text-xs font-extrabold text-emerald-900 bg-emerald-50 outline-none">
             <option value="DAY">📅 Relatório por Dia</option>
             <option value="MONTH">🗓️ Relatório por Mês</option>
@@ -510,27 +581,27 @@
 
       <!-- CARDS DE ACEITABILIDADE -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm print-card">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Avaliações Anônimas</div>
           <div id="kpi-responses" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
           <div class="text-[11px] text-slate-500 mt-1">Participações registradas</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm print-card">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Satisfação</div>
           <div id="kpi-satisfaction" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0,0</div>
           <div class="text-[11px] text-slate-500 mt-1">Média na escala de 1 a 5</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 shadow-sm print-card">
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 shadow-sm">
           <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Índice de Aprovação</div>
           <div id="kpi-approval" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0%</div>
           <div id="kpi-pnae-badge" class="text-[11px] font-bold text-emerald-800 mt-1">Notas 4 e 5 (Meta ≥ 85%)</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm print-card">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Indiferença</div>
           <div id="kpi-neutral" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0%</div>
           <div class="text-[11px] text-slate-500 mt-1">Respostas neutras (nota 3)</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm col-span-2 lg:col-span-1 print-card">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm col-span-2 lg:col-span-1">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Rejeição</div>
           <div id="kpi-rejection" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0%</div>
           <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Desgostei)</div>
@@ -538,7 +609,7 @@
       </div>
 
       <!-- CARDS DE QUANTITATIVO DE REFEIÇÕES SERVIDAS E REPETIÇÕES -->
-      <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm print-card">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-slate-800">🍽️ Quantitativo de Refeições Servidas & Repetições</h3>
@@ -575,7 +646,7 @@
 
       <!-- QUADRO RESUMO: MAIS GOSTADOS X MENOS GOSTADOS -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white p-5 rounded-3xl border border-emerald-200/80 shadow-sm print-card">
+        <div class="bg-white p-5 rounded-3xl border border-emerald-200/80 shadow-sm">
           <div class="flex items-center gap-2 pb-3 border-b border-emerald-100">
             <span class="text-xl">🏆</span>
             <div>
@@ -586,7 +657,7 @@
           <div id="top-liked-dishes" class="mt-3 space-y-2.5"></div>
         </div>
 
-        <div class="bg-white p-5 rounded-3xl border border-amber-200/80 shadow-sm print-card">
+        <div class="bg-white p-5 rounded-3xl border border-amber-200/80 shadow-sm">
           <div class="flex items-center gap-2 pb-3 border-b border-amber-100">
             <span class="text-xl">⚠️</span>
             <div>
@@ -598,18 +669,43 @@
         </div>
       </div>
 
+      <!-- TABELA DETALHADA DOS CARDÁPIOS SERVIDOS NO PERÍODO -->
+      <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+        <div class="pb-4 border-b border-slate-100">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800">📋 Relatório dos Cardápios Servidos no Período (Original × Adaptado)</h3>
+          <p class="text-xs text-slate-500">Histórico detalhado dos cardápios executados, sinalização de adaptação e produção diária.</p>
+        </div>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                <th class="py-2.5 px-3">Data / Dia</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Cardápio & Preparações</th>
+                <th class="py-2.5 px-3 text-right">Manhã (Serv. / Rep.)</th>
+                <th class="py-2.5 px-3 text-right">Tarde (Serv. / Rep.)</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="period-menus-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- RANKING COMPLETO POR PREPARAÇÃO -->
-      <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm print-card">
+      <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
         <div class="pb-4 border-b border-slate-100">
           <h3 class="text-base sm:text-lg font-extrabold text-slate-800">Ranking Completo & Aceitabilidade por Preparação</h3>
           <p class="text-xs text-slate-500">Desempenho individual de cada preparação (desconsidera quem marcou "Não consumi").</p>
         </div>
-        <div id="dish-ranking-list" class="mt-4 space-y-4"></div>
+        <div id="dish-ranking-list" class="mt-4 space-y-3"></div>
       </div>
     </section>
 
-    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS, ADAPTAÇÕES E QUANTITATIVOS -->
-    <section id="admin-tab-cardapios" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- =================================================================== -->
+    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS, ADAPTAÇÕES E QUANTITATIVOS          -->
+    <!-- =================================================================== -->
+    <section id="admin-tab-cardapios" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
       <!-- FORMULÁRIO DE CADASTRO (APENAS ADMINISTRADOR) -->
       <div id="admin-create-cardapio-box" class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
         <div>
@@ -634,8 +730,8 @@
           <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50/80 border border-amber-200 cursor-pointer">
             <input type="checkbox" id="new-survey-adapted" class="mt-0.5 w-4 h-4 accent-amber-600 rounded" />
             <div>
-              <span class="block text-xs font-extrabold text-amber-950">🔄 Cardápio Adaptado</span>
-              <span class="block text-[11px] text-amber-800 leading-tight mt-0.5">Marque quando houve substituição em relação ao cardápio semestral enviado pela nutricionista do IFMS.</span>
+              <span class="block text-xs font-extrabold text-amber-950">🔄 Cardápio Adaptado (Uso interno da Gestão)</span>
+              <span class="block text-[11px] text-amber-800 leading-tight mt-0.5">Marque quando houve alteração em relação ao cardápio semestral enviado pela nutricionista do IFMS. Não aparece para os alunos.</span>
             </div>
           </label>
 
@@ -653,14 +749,14 @@
       <div id="admin-list-cardapios-box" class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
         <div class="pb-3 border-b border-slate-100">
           <h3 class="text-lg font-extrabold text-slate-800">Cardápios Cadastrados & Refeições Servidas</h3>
-          <p class="text-xs text-slate-500">Consulte os dias servidos, adaptações e quantitativos de refeições por turno.</p>
+          <p class="text-xs text-slate-500">Edite pratos, adicione novas preparações ou lance as refeições servidas de cada dia.</p>
         </div>
         <div id="surveys-list-container" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- SUB-ABA 3: COMENTÁRIOS DOS ESTUDANTES -->
-    <section id="admin-tab-comentarios" class="admin-tab-panel hidden bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+    <section id="admin-tab-comentarios" class="admin-tab-panel hidden bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 no-print">
       <div class="pb-3 border-b border-slate-100">
         <h3 class="text-lg font-extrabold text-slate-800">Comentários, Elogios & Sugestões de Melhoria</h3>
         <p class="text-xs text-slate-500">Exibindo relatos do período selecionado na aba Relatórios (Dia ou Mês).</p>
@@ -669,7 +765,7 @@
     </section>
 
     <!-- SUB-ABA 4: CONFIGURAÇÃO DE SENHAS (APENAS ADMINISTRADOR) -->
-    <section id="admin-tab-config" class="admin-tab-panel hidden max-w-xl bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
+    <section id="admin-tab-config" class="admin-tab-panel hidden max-w-xl bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6 no-print">
       <div>
         <h3 class="text-lg font-extrabold text-slate-800">Senhas de Acesso da Gestão</h3>
         <p class="text-xs text-slate-500">Gerencie separadamente a senha do Administrador (edição total) e da Consulta/Fiscal (somente leitura).</p>
@@ -690,6 +786,105 @@
     </section>
 
   </main>
+
+  <!-- ===================================================================== -->
+  <!-- RELATÓRIO OFICIAL COMPACTO PARA IMPRESSÃO / PDF (APENAS NO PRINT)     -->
+  <!-- ===================================================================== -->
+  <div id="official-print-document" class="hidden print-only-report max-w-4xl mx-auto text-slate-900">
+    <!-- CABEÇALHO INSTITUCIONAL -->
+    <div class="border-b-2 border-slate-800 pb-3 mb-4 flex items-center justify-between">
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Ministério da Educação • Instituto Federal de Mato Grosso do Sul</div>
+        <h1 class="text-base font-extrabold text-slate-950">IFMS — Campus Coxim | Relatório de Alimentação Escolar (NutriAção)</h1>
+        <p id="print-doc-period" class="text-xs font-bold text-emerald-900 mt-0.5">Período: —</p>
+      </div>
+      <div class="text-right text-[10px] text-slate-500">
+        <div>Filtro de Curso: <strong id="print-doc-course" class="text-slate-800">Todos</strong></div>
+        <div>Emitido em: <strong id="print-doc-date" class="text-slate-800">—</strong></div>
+      </div>
+    </div>
+
+    <!-- BLOCO 1: RESUMO EXECUTIVO (ACEITABILIDADE PNAE + PRODUÇÃO) -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="border border-slate-300 rounded-lg p-2.5">
+        <div class="text-[10px] font-extrabold uppercase text-slate-600 border-b border-slate-200 pb-1 mb-1.5">1. Indicadores de Aceitabilidade (PNAE ≥ 85%)</div>
+        <div class="grid grid-cols-2 gap-y-1 text-[11px]">
+          <span>Avaliações Anônimas:</span><strong id="print-kpi-resp" class="text-right">0</strong>
+          <span>Média de Satisfação:</span><strong id="print-kpi-avg" class="text-right">0,0 / 5,0</strong>
+          <span>Índice de Aprovação (4 e 5):</span><strong id="print-kpi-app" class="text-right">0%</strong>
+          <span>Indiferença / Rejeição:</span><strong id="print-kpi-neu-rej" class="text-right">0% / 0%</strong>
+        </div>
+      </div>
+      <div class="border border-slate-300 rounded-lg p-2.5">
+        <div class="text-[10px] font-extrabold uppercase text-slate-600 border-b border-slate-200 pb-1 mb-1.5">2. Produção do Refeitório & Adaptações</div>
+        <div class="grid grid-cols-2 gap-y-1 text-[11px]">
+          <span>Manhã (Servidas / Rep.):</span><strong id="print-kpi-morning" class="text-right">0 / 0</strong>
+          <span>Tarde (Servidas / Rep.):</span><strong id="print-kpi-afternoon" class="text-right">0 / 0</strong>
+          <span>Total Geral Refeições:</span><strong id="print-kpi-total-meals" class="text-right">0</strong>
+          <span>Execução do Cardápio:</span><strong id="print-kpi-adapted" class="text-right">0 adaptados</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCO 2: DESTAQUES MAIS GOSTADOS X MENOS GOSTADOS -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="border border-slate-300 rounded-lg p-2.5">
+        <div class="text-[10px] font-extrabold uppercase text-emerald-900 border-b border-slate-200 pb-1 mb-1.5">3. Preparações Mais Gostadas (Top 5)</div>
+        <div id="print-top-liked" class="space-y-1 text-[10px]"></div>
+      </div>
+      <div class="border border-slate-300 rounded-lg p-2.5">
+        <div class="text-[10px] font-extrabold uppercase text-amber-900 border-b border-slate-200 pb-1 mb-1.5">4. Menor Aceitação / Atenção (Top 5)</div>
+        <div id="print-least-liked" class="space-y-1 text-[10px]"></div>
+      </div>
+    </div>
+
+    <!-- BLOCO 3: TABELA CONSOLIDADA DE CARDÁPIOS SERVIDOS NO PERÍODO -->
+    <div class="mb-4">
+      <div class="text-[10px] font-extrabold uppercase text-slate-700 mb-1">5. Execução dos Cardápios no Período (Original × Adaptado & Quantitativos)</div>
+      <table class="w-full border-collapse border border-slate-300 text-[10px]">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700">
+            <th class="border border-slate-300 py-1 px-2 text-left">Data</th>
+            <th class="border border-slate-300 py-1 px-2 text-left">Status</th>
+            <th class="border border-slate-300 py-1 px-2 text-left">Preparações Servidas</th>
+            <th class="border border-slate-300 py-1 px-2 text-right">Manhã (S/R)</th>
+            <th class="border border-slate-300 py-1 px-2 text-right">Tarde (S/R)</th>
+            <th class="border border-slate-300 py-1 px-2 text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody id="print-menus-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- BLOCO 4: RANKING CONSOLIDADO DAS PREPARAÇÕES -->
+    <div class="mb-6">
+      <div class="text-[10px] font-extrabold uppercase text-slate-700 mb-1">6. Desempenho Consolidado por Preparação</div>
+      <table class="w-full border-collapse border border-slate-300 text-[10px]">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700">
+            <th class="border border-slate-300 py-1 px-2 text-left">#</th>
+            <th class="border border-slate-300 py-1 px-2 text-left">Preparação</th>
+            <th class="border border-slate-300 py-1 px-2 text-center">Freq.</th>
+            <th class="border border-slate-300 py-1 px-2 text-right">Votos Válidos</th>
+            <th class="border border-slate-300 py-1 px-2 text-right">Média (1-5)</th>
+            <th class="border border-slate-300 py-1 px-2 text-right">Aprovação</th>
+            <th class="border border-slate-300 py-1 px-2 text-center">Situação PNAE</th>
+          </tr>
+        </thead>
+        <tbody id="print-dishes-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- ASSINATURAS -->
+    <div class="grid grid-cols-2 gap-8 pt-6 text-center text-[10px] text-slate-600">
+      <div>
+        <div class="border-t border-slate-500 pt-1">Responsável Técnico / Nutrição — IFMS Campus Coxim</div>
+      </div>
+      <div>
+        <div class="border-t border-slate-500 pt-1">Gestão / Fiscalização do Contrato de Alimentação Escolar</div>
+      </div>
+    </div>
+  </div>
 
   <!-- REGISTRO DO SERVICE WORKER E BOTÃO INSTALAR PWA -->
   <script>
@@ -777,7 +972,7 @@
     };
 
     let appData = loadLocalData();
-    let currentUserRole = null; // 'ADMIN' ou 'VIEWER'
+    let currentUserRole = null;
     let selectedStudentSurveyId = null;
     let currentRatings = {};
     let cloudDocRef = null;
@@ -889,7 +1084,7 @@
       return `${MONTHS_PT[m] || m} de ${y}`;
     }
 
-    // RENDERIZAR VISÃO DO ESTUDANTE
+    // RENDERIZAR VISÃO DO ESTUDANTE (SEM QUALQUER SINALIZAÇÃO DE ADAPTADO)
     function renderStudentView() {
       const activeSurveys = [...appData.surveys]
         .filter(s => s.active !== false)
@@ -899,7 +1094,6 @@
       if (activeSurveys.length === 0) {
         pillsContainer.innerHTML = '<p class="text-xs text-slate-400">Nenhum cardápio cadastrado para esta semana ainda.</p>';
         document.getElementById('student-survey-title').textContent = 'Aguardando Cardápio';
-        document.getElementById('student-adapted-badge').classList.add('hidden');
         document.getElementById('student-dishes-container').innerHTML = '';
         return;
       }
@@ -921,7 +1115,7 @@
                 ? 'border-emerald-600 bg-emerald-700 text-white shadow-md shadow-emerald-700/20'
                 : 'border-slate-200 bg-slate-50 hover:bg-emerald-50/60 text-slate-700'
             }">
-            <div class="text-[11px] font-bold uppercase opacity-80">${dayName} ${s.adapted ? '• 🔄' : ''}</div>
+            <div class="text-[11px] font-bold uppercase opacity-80">${dayName}</div>
             <div class="text-sm font-extrabold leading-tight">${dayNum}</div>
           </button>
         `;
@@ -929,7 +1123,6 @@
 
       const survey = activeSurveys.find(s => s.id === selectedStudentSurveyId) || activeSurveys[0];
       document.getElementById('student-survey-title').textContent = `${survey.title} (${formatDateBR(survey.date)})`;
-      document.getElementById('student-adapted-badge').classList.toggle('hidden', !survey.adapted);
 
       const container = document.getElementById('student-dishes-container');
       currentRatings = {};
@@ -1039,7 +1232,7 @@
       renderStudentView();
     });
 
-    // ÁREA DA GESTÃO (LOGIN COM PERFIL ADMINISTRADOR OU CONSULTA)
+    // ÁREA DA GESTÃO
     document.getElementById('btn-open-admin').addEventListener('click', () => {
       const pwdInput = document.getElementById('admin-password-input');
       pwdInput.value = '';
@@ -1077,17 +1270,16 @@
     function openAdminPanel() {
       const isViewer = currentUserRole === 'VIEWER';
 
-      // Atualiza banner e permissões visuais conforme o perfil
       const roleBadge = document.getElementById('role-badge');
       const roleDesc = document.getElementById('role-desc');
       if (isViewer) {
         roleBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-extrabold';
         roleBadge.textContent = '👁️ Perfil Consulta / Gestora do Contrato (Somente Leitura)';
-        roleDesc.textContent = 'Visualização de relatórios, indicadores, quantitativos e exportação sem alteração de dados.';
+        roleDesc.textContent = 'Visualização de relatórios, cardápios adaptados, quantitativos e exportação sem alteração de dados.';
       } else {
         roleBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold';
         roleBadge.textContent = '🛠️ Perfil Administrador';
-        roleDesc.textContent = 'Acesso completo para cadastrar cardápios, lançar refeições servidas e gerenciar senhas.';
+        roleDesc.textContent = 'Acesso completo para cadastrar/editar cardápios, lançar refeições servidas e gerenciar senhas.';
       }
 
       document.getElementById('tab-btn-config').classList.toggle('hidden', isViewer);
@@ -1097,7 +1289,6 @@
         ? 'lg:col-span-12 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4'
         : 'lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4';
 
-      // Garante abertura na aba de Relatórios
       document.querySelectorAll('.admin-tab-btn').forEach(b => {
         const active = b.dataset.adminTab === 'indicadores';
         b.className = active
@@ -1142,7 +1333,7 @@
       });
     });
 
-    // QR CODE FIXO
+    // QR CODE FIXO & IMPRESSÃO SEPARADA DO RELATÓRIO OFICIAL
     document.getElementById('btn-open-fixed-qr').addEventListener('click', () => {
       const appUrl = window.location.origin + window.location.pathname;
       document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(appUrl)}`;
@@ -1151,6 +1342,18 @@
 
     document.getElementById('close-qr-modal').addEventListener('click', () => {
       document.getElementById('qr-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-print-qr').addEventListener('click', () => {
+      document.body.classList.add('print-qr-active');
+      window.print();
+      document.body.classList.remove('print-qr-active');
+    });
+
+    document.getElementById('btn-print-report').addEventListener('click', () => {
+      document.body.classList.remove('print-qr-active');
+      renderKPIsAndRanking();
+      window.print();
     });
 
     document.getElementById('btn-copy-link').addEventListener('click', () => {
@@ -1216,7 +1419,9 @@
         }
       } else {
         const monthVal = document.getElementById('filter-month-select').value;
-        targetSurveys = appData.surveys.filter(s => s.date.startsWith(monthVal));
+        targetSurveys = appData.surveys
+          .filter(s => s.date.startsWith(monthVal))
+          .sort((a, b) => a.date.localeCompare(b.date));
         periodLabel = `Relatório Consolidado Mensal: ${formatMonthBR(monthVal)} (${targetSurveys.length} dias servidos)`;
       }
 
@@ -1227,27 +1432,13 @@
         return matchPeriod && matchCourse;
       });
 
-      return { mode, targetSurveys, filteredResponses, periodLabel };
+      return { mode, targetSurveys, filteredResponses, periodLabel, courseFilter };
     }
 
-    function renderKPIsAndRanking() {
-      const { mode, targetSurveys, filteredResponses, periodLabel } = getSelectedPeriodData();
-      document.getElementById('report-period-subtitle').textContent = periodLabel || 'Indicadores de aceitabilidade (Meta PNAE: aprovação ≥ 85%).';
+    function computeMetrics() {
+      const { mode, targetSurveys, filteredResponses, periodLabel, courseFilter } = getSelectedPeriodData();
 
-      // Selo de adaptado no cabeçalho do relatório diário
-      const adaptedTag = document.getElementById('report-adapted-tag');
-      if (mode === 'DAY' && targetSurveys[0]?.adapted) {
-        adaptedTag.classList.remove('hidden');
-      } else {
-        adaptedTag.classList.add('hidden');
-      }
-
-      // Soma de refeições servidas, repetições e dias adaptados
-      let morningServed = 0;
-      let morningRepeats = 0;
-      let afternoonServed = 0;
-      let afternoonRepeats = 0;
-      let adaptedDaysCount = 0;
+      let morningServed = 0, morningRepeats = 0, afternoonServed = 0, afternoonRepeats = 0, adaptedDaysCount = 0;
 
       targetSurveys.forEach(s => {
         if (s.adapted) adaptedDaysCount++;
@@ -1259,14 +1450,6 @@
       });
 
       const totalMealsOverall = morningServed + morningRepeats + afternoonServed + afternoonRepeats;
-      document.getElementById('kpi-meals-morning').textContent = morningServed;
-      document.getElementById('kpi-repeats-morning').textContent = morningRepeats;
-      document.getElementById('kpi-meals-afternoon').textContent = afternoonServed;
-      document.getElementById('kpi-repeats-afternoon').textContent = afternoonRepeats;
-      document.getElementById('kpi-meals-total').textContent = totalMealsOverall;
-      document.getElementById('kpi-adapted-summary').textContent = mode === 'DAY'
-        ? (targetSurveys[0]?.adapted ? '🔄 Cardápio Adaptado' : '✅ Cardápio Original')
-        : `🔄 ${adaptedDaysCount} de ${targetSurveys.length} dias adaptados`;
 
       let allValidScores = [];
       filteredResponses.forEach(r => {
@@ -1284,21 +1467,6 @@
       const approvalPct = totalVotes ? Math.round((positive / totalVotes) * 100) : 0;
       const neutralPct = totalVotes ? Math.round((neutral / totalVotes) * 100) : 0;
       const rejectionPct = totalVotes ? Math.round((negative / totalVotes) * 100) : 0;
-
-      document.getElementById('kpi-responses').textContent = filteredResponses.length;
-      document.getElementById('kpi-satisfaction').textContent = avg.toFixed(1).replace('.', ',');
-      document.getElementById('kpi-approval').textContent = `${approvalPct}%`;
-      document.getElementById('kpi-neutral').textContent = `${neutralPct}%`;
-      document.getElementById('kpi-rejection').textContent = `${rejectionPct}%`;
-
-      const pnaeBadge = document.getElementById('kpi-pnae-badge');
-      if (totalVotes === 0) {
-        pnaeBadge.textContent = 'Aguardando votos';
-      } else if (approvalPct >= 85) {
-        pnaeBadge.textContent = '✅ Aprovado (Meta PNAE ≥ 85%)';
-      } else {
-        pnaeBadge.textContent = '⚠️ Abaixo da meta PNAE (85%)';
-      }
 
       const dishMap = new Map();
       targetSurveys.forEach(s => {
@@ -1330,14 +1498,56 @@
       const topLiked = evaluatedDishes.slice(0, 5);
       const leastLiked = [...evaluatedDishes].sort((a, b) => a.appRate - b.appRate || a.mean - b.mean).slice(0, 5);
 
+      return {
+        mode, targetSurveys, filteredResponses, periodLabel, courseFilter,
+        morningServed, morningRepeats, afternoonServed, afternoonRepeats, totalMealsOverall, adaptedDaysCount,
+        totalVotes, avg, approvalPct, neutralPct, rejectionPct, dishStats, evaluatedDishes, topLiked, leastLiked
+      };
+    }
+
+    function renderKPIsAndRanking() {
+      const m = computeMetrics();
+      document.getElementById('report-period-subtitle').textContent = m.periodLabel || 'Indicadores de aceitabilidade (Meta PNAE: aprovação ≥ 85%).';
+
+      const adaptedTag = document.getElementById('report-adapted-tag');
+      if (m.mode === 'DAY' && m.targetSurveys[0]?.adapted) {
+        adaptedTag.classList.remove('hidden');
+      } else {
+        adaptedTag.classList.add('hidden');
+      }
+
+      document.getElementById('kpi-meals-morning').textContent = m.morningServed;
+      document.getElementById('kpi-repeats-morning').textContent = m.morningRepeats;
+      document.getElementById('kpi-meals-afternoon').textContent = m.afternoonServed;
+      document.getElementById('kpi-repeats-afternoon').textContent = m.afternoonRepeats;
+      document.getElementById('kpi-meals-total').textContent = m.totalMealsOverall;
+      document.getElementById('kpi-adapted-summary').textContent = m.mode === 'DAY'
+        ? (m.targetSurveys[0]?.adapted ? '🔄 Cardápio Adaptado' : '✅ Cardápio Original')
+        : `🔄 ${m.adaptedDaysCount} de ${m.targetSurveys.length} dias adaptados`;
+
+      document.getElementById('kpi-responses').textContent = m.filteredResponses.length;
+      document.getElementById('kpi-satisfaction').textContent = m.avg.toFixed(1).replace('.', ',');
+      document.getElementById('kpi-approval').textContent = `${m.approvalPct}%`;
+      document.getElementById('kpi-neutral').textContent = `${m.neutralPct}%`;
+      document.getElementById('kpi-rejection').textContent = `${m.rejectionPct}%`;
+
+      const pnaeBadge = document.getElementById('kpi-pnae-badge');
+      if (m.totalVotes === 0) {
+        pnaeBadge.textContent = 'Aguardando votos';
+      } else if (m.approvalPct >= 85) {
+        pnaeBadge.textContent = '✅ Aprovado (Meta PNAE ≥ 85%)';
+      } else {
+        pnaeBadge.textContent = '⚠️ Abaixo da meta PNAE (85%)';
+      }
+
       const topContainer = document.getElementById('top-liked-dishes');
       const leastContainer = document.getElementById('least-liked-dishes');
 
-      if (evaluatedDishes.length === 0) {
+      if (m.evaluatedDishes.length === 0) {
         topContainer.innerHTML = '<p class="text-xs text-slate-400 py-3">Nenhuma avaliação registrada neste período.</p>';
         leastContainer.innerHTML = '<p class="text-xs text-slate-400 py-3">Nenhuma avaliação registrada neste período.</p>';
       } else {
-        topContainer.innerHTML = topLiked.map((d, i) => `
+        topContainer.innerHTML = m.topLiked.map((d, i) => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100 text-xs">
             <div class="font-bold text-slate-800"><span class="text-emerald-700 font-extrabold mr-1.5">${i + 1}º</span>${escapeHtml(d.name)}</div>
             <div class="shrink-0 flex items-center gap-2">
@@ -1347,7 +1557,7 @@
           </div>
         `).join('');
 
-        leastContainer.innerHTML = leastLiked.map((d, i) => `
+        leastContainer.innerHTML = m.leastLiked.map((d, i) => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 text-xs">
             <div class="font-bold text-slate-800"><span class="text-amber-700 font-extrabold mr-1.5">${i + 1}º</span>${escapeHtml(d.name)}</div>
             <div class="shrink-0 flex items-center gap-2">
@@ -1359,33 +1569,117 @@
       }
 
       const rankingContainer = document.getElementById('dish-ranking-list');
-      if (dishStats.length === 0) {
+      if (m.dishStats.length === 0) {
         rankingContainer.innerHTML = '<p class="text-xs text-slate-400 py-4">Nenhuma preparação cadastrada neste período.</p>';
-        return;
+      } else {
+        rankingContainer.innerHTML = m.dishStats.map((d, idx) => {
+          const barColor = d.appRate >= 85 ? 'bg-emerald-600' : d.appRate >= 60 ? 'bg-amber-500' : 'bg-red-500';
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-extrabold flex items-center justify-center">${idx + 1}º</span>
+                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(d.name)}</span>
+                  ${d.daysServed > 1 ? `<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">Servido ${d.daysServed}x</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-semibold text-slate-500">${d.count} avaliações (${d.skipped} não consumiram)</span>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800">Média: ${d.mean.toFixed(1).replace('.', ',')} / 5</span>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold">Aprovação: ${d.appRate}%</span>
+                </div>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${d.appRate}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
-      rankingContainer.innerHTML = dishStats.map((d, idx) => {
-        const barColor = d.appRate >= 85 ? 'bg-emerald-600' : d.appRate >= 60 ? 'bg-amber-500' : 'bg-red-500';
-        return `
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-extrabold flex items-center justify-center">${idx + 1}º</span>
-                <span class="font-extrabold text-sm text-slate-900">${escapeHtml(d.name)}</span>
-                ${d.daysServed > 1 ? `<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">Servido ${d.daysServed}x</span>` : ''}
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-semibold text-slate-500">${d.count} avaliações (${d.skipped} não consumiram)</span>
-                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800">Média: ${d.mean.toFixed(1).replace('.', ',')} / 5</span>
-                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold">Aprovação: ${d.appRate}%</span>
-              </div>
-            </div>
-            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-              <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${d.appRate}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const tableBody = document.getElementById('period-menus-table-body');
+      if (m.targetSurveys.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-400">Nenhum cardápio cadastrado neste período.</td></tr>';
+      } else {
+        tableBody.innerHTML = m.targetSurveys.map(s => {
+          const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
+          const dayTotal = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-3 font-extrabold text-slate-800 whitespace-nowrap">${formatDateBR(s.date)} (${getWeekdayShort(s.date)})</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                ${s.adapted
+                  ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[11px]">🔄 Adaptado</span>'
+                  : '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">✅ Original</span>'}
+              </td>
+              <td class="py-3 px-3 text-slate-700">
+                <div class="font-bold text-slate-900">${escapeHtml(s.title)}</div>
+                <div class="text-[11px] text-slate-500">${s.dishes.map(d => escapeHtml(d.name)).join(' • ')}</div>
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap text-slate-700">${mc.morningServed || 0} / ${mc.morningRepeats || 0}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap text-slate-700">${mc.afternoonServed || 0} / ${mc.afternoonRepeats || 0}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap font-extrabold text-emerald-900">${dayTotal}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      populateOfficialPrintDocument(m);
+    }
+
+    // POPULA O DOCUMENTO COMPACTO DE IMPRESSÃO A4
+    function populateOfficialPrintDocument(m) {
+      document.getElementById('print-doc-period').textContent = m.periodLabel || '—';
+      document.getElementById('print-doc-course').textContent = m.courseFilter === 'ALL' ? 'Todos os Cursos/Períodos' : m.courseFilter;
+      document.getElementById('print-doc-date').textContent = new Date().toLocaleDateString('pt-BR');
+
+      document.getElementById('print-kpi-resp').textContent = m.filteredResponses.length;
+      document.getElementById('print-kpi-avg').textContent = `${m.avg.toFixed(1).replace('.', ',')} / 5,0`;
+      document.getElementById('print-kpi-app').textContent = `${m.approvalPct}% (${m.totalVotes === 0 ? 'Sem votos' : m.approvalPct >= 85 ? 'Aprovado PNAE' : 'Abaixo da Meta'})`;
+      document.getElementById('print-kpi-neu-rej').textContent = `${m.neutralPct}% / ${m.rejectionPct}%`;
+
+      document.getElementById('print-kpi-morning').textContent = `${m.morningServed} / ${m.morningRepeats}`;
+      document.getElementById('print-kpi-afternoon').textContent = `${m.afternoonServed} / ${m.afternoonRepeats}`;
+      document.getElementById('print-kpi-total-meals').textContent = m.totalMealsOverall;
+      document.getElementById('print-kpi-adapted').textContent = `${m.adaptedDaysCount} de ${m.targetSurveys.length} dias adaptados`;
+
+      document.getElementById('print-top-liked').innerHTML = m.topLiked.length
+        ? m.topLiked.map((d, i) => `<div class="flex justify-between"><span>${i + 1}. ${escapeHtml(d.name)}</span><strong>${d.appRate}% (${d.count} v.)</strong></div>`).join('')
+        : '<div class="text-slate-400">Sem avaliações no período.</div>';
+
+      document.getElementById('print-least-liked').innerHTML = m.leastLiked.length
+        ? m.leastLiked.map((d, i) => `<div class="flex justify-between"><span>${i + 1}. ${escapeHtml(d.name)}</span><strong>${d.appRate}% aprova / ${d.rejRate}% rej.</strong></div>`).join('')
+        : '<div class="text-slate-400">Sem avaliações no período.</div>';
+
+      document.getElementById('print-menus-tbody').innerHTML = m.targetSurveys.length
+        ? m.targetSurveys.map(s => {
+            const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
+            const total = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
+            return `
+              <tr>
+                <td class="border border-slate-300 py-1 px-2 whitespace-nowrap font-bold">${formatDateBR(s.date)} (${getWeekdayShort(s.date)})</td>
+                <td class="border border-slate-300 py-1 px-2 whitespace-nowrap">${s.adapted ? 'Adaptado' : 'Original'}</td>
+                <td class="border border-slate-300 py-1 px-2"><strong>${escapeHtml(s.title)}:</strong> ${s.dishes.map(d => escapeHtml(d.name)).join(', ')}</td>
+                <td class="border border-slate-300 py-1 px-2 text-right whitespace-nowrap">${mc.morningServed || 0}/${mc.morningRepeats || 0}</td>
+                <td class="border border-slate-300 py-1 px-2 text-right whitespace-nowrap">${mc.afternoonServed || 0}/${mc.afternoonRepeats || 0}</td>
+                <td class="border border-slate-300 py-1 px-2 text-right font-bold">${total}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="6" class="border border-slate-300 py-2 text-center text-slate-400">Nenhum cardápio cadastrado.</td></tr>';
+
+      document.getElementById('print-dishes-tbody').innerHTML = m.dishStats.length
+        ? m.dishStats.map((d, idx) => `
+            <tr>
+              <td class="border border-slate-300 py-1 px-2">${idx + 1}º</td>
+              <td class="border border-slate-300 py-1 px-2 font-bold">${escapeHtml(d.name)}</td>
+              <td class="border border-slate-300 py-1 px-2 text-center">${d.daysServed}x</td>
+              <td class="border border-slate-300 py-1 px-2 text-right">${d.count}</td>
+              <td class="border border-slate-300 py-1 px-2 text-right">${d.mean.toFixed(1).replace('.', ',')}</td>
+              <td class="border border-slate-300 py-1 px-2 text-right font-bold">${d.appRate}%</td>
+              <td class="border border-slate-300 py-1 px-2 text-center">${d.count === 0 ? 'Sem votos' : d.appRate >= 85 ? 'Aprovado (≥85%)' : 'Abaixo da Meta'}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="7" class="border border-slate-300 py-2 text-center text-slate-400">Sem preparações registradas.</td></tr>';
     }
 
     document.getElementById('filter-mode-select').addEventListener('change', () => {
@@ -1424,7 +1718,7 @@
 
         return `
           <div class="p-4 rounded-2xl border-2 ${isActive ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50 opacity-75'} flex flex-col gap-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-lg bg-emerald-800 text-white text-xs font-extrabold">${getWeekdayShort(s.date)} • ${formatDateBR(s.date)}</span>
@@ -1437,11 +1731,11 @@
               </div>
               ${isAdmin ? `
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openEditSurveyModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold transition">
+                    ✏️ Editar Cardápio
+                  </button>
                   <button type="button" onclick="openMealsCountModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-extrabold transition">
                     🍽️ Lançar Refeições
-                  </button>
-                  <button type="button" onclick="toggleSurveyAdapted('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition" title="Alternar status de cardápio adaptado">
-                    🔄 ${s.adapted ? 'Desmarcar Adaptado' : 'Marcar Adaptado'}
                   </button>
                   <button type="button" onclick="toggleSurveyActive('${s.id}')" class="px-2.5 py-1.5 rounded-xl ${isActive ? 'bg-slate-200 text-slate-800' : 'bg-emerald-700 text-white'} text-xs font-bold transition">
                     ${isActive ? 'Ocultar' : 'Ativar'}
@@ -1462,6 +1756,82 @@
         `;
       }).join('');
     }
+
+    // MODAL EDITAR CARDÁPIO EXISTENTE (ADICIONAR / REMOVER / RENOMEAR PRATOS)
+    function appendEditDishRow(id, name = '') {
+      const container = document.getElementById('edit-dishes-list');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" data-dish-id="${id}" value="${escapeHtml(name)}" required placeholder="Nome da preparação"
+          class="edit-dish-input flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs font-semibold" />
+        <button type="button" class="remove-edit-dish px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold" title="Remover preparação">✕</button>
+      `;
+      row.querySelector('.remove-edit-dish').addEventListener('click', () => {
+        if (container.querySelectorAll('.edit-dish-input').length <= 1) {
+          showToast('O cardápio precisa ter pelo menos 1 preparação.', 'err');
+          return;
+        }
+        row.remove();
+      });
+      container.appendChild(row);
+    }
+
+    window.openEditSurveyModal = function(surveyId) {
+      if (currentUserRole !== 'ADMIN') return;
+      const s = appData.surveys.find(item => item.id === surveyId);
+      if (!s) return;
+
+      document.getElementById('edit-survey-id').value = s.id;
+      document.getElementById('edit-survey-date').value = s.date;
+      document.getElementById('edit-survey-title').value = s.title;
+      document.getElementById('edit-survey-adapted').checked = Boolean(s.adapted);
+
+      const list = document.getElementById('edit-dishes-list');
+      list.innerHTML = '';
+      s.dishes.forEach(d => appendEditDishRow(d.id, d.name));
+
+      document.getElementById('edit-survey-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-add-edit-dish').addEventListener('click', () => {
+      appendEditDishRow(`dish_new_${Date.now()}_${Math.floor(Math.random() * 1000)}`, '');
+    });
+
+    document.getElementById('close-edit-survey-modal').addEventListener('click', () => document.getElementById('edit-survey-modal').classList.add('hidden'));
+    document.getElementById('cancel-edit-survey-modal').addEventListener('click', () => document.getElementById('edit-survey-modal').classList.add('hidden'));
+
+    document.getElementById('form-edit-survey').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (currentUserRole !== 'ADMIN') return;
+      const id = document.getElementById('edit-survey-id').value;
+      const s = appData.surveys.find(item => item.id === id);
+      if (!s) return;
+
+      const newDate = document.getElementById('edit-survey-date').value;
+      const newTitle = document.getElementById('edit-survey-title').value.trim();
+      const isAdapted = document.getElementById('edit-survey-adapted').checked;
+
+      const dishInputs = Array.from(document.querySelectorAll('#edit-dishes-list .edit-dish-input'));
+      const updatedDishes = dishInputs
+        .map((inp, idx) => ({
+          id: inp.dataset.dishId || `dish_${newDate}_${idx}_${Date.now()}`,
+          name: inp.value.trim()
+        }))
+        .filter(d => d.name.length > 0);
+
+      if (!newDate || !newTitle || updatedDishes.length === 0) return;
+
+      s.date = newDate;
+      s.title = newTitle;
+      s.adapted = isAdapted;
+      s.dishes = updatedDishes;
+
+      await saveAllData();
+      document.getElementById('edit-survey-modal').classList.add('hidden');
+      renderAdminPanel();
+      showToast('Cardápio atualizado com sucesso!');
+    });
 
     // MODAL DE LANÇAMENTO DE REFEIÇÕES SERVIDAS E REPETIÇÕES
     window.openMealsCountModal = function(surveyId) {
@@ -1501,16 +1871,6 @@
       renderAdminPanel();
       showToast('Quantitativo de refeições e repetições salvo!');
     });
-
-    window.toggleSurveyAdapted = async function(id) {
-      if (currentUserRole !== 'ADMIN') return;
-      const s = appData.surveys.find(item => item.id === id);
-      if (!s) return;
-      s.adapted = !s.adapted;
-      await saveAllData();
-      renderAdminPanel();
-      showToast(s.adapted ? 'Cardápio marcado como Adaptado.' : 'Marcação de adaptado removida.');
-    };
 
     window.toggleSurveyActive = async function(id) {
       if (currentUserRole !== 'ADMIN') return;
@@ -1567,7 +1927,7 @@
       showToast(`Cardápio de ${formatDateBR(date)} salvo!`);
     });
 
-    // MODAL PREENCHER SEMANA INTEIRA (SEG A SEX)
+    // MODAL PREENCHER SEMANA INTEIRA (COM TÍTULO, PREPARAÇÕES E ADAPTADO)
     const WEEK_DAY_LABELS = [
       { offset: 0, label: 'Segunda-feira' },
       { offset: 1, label: 'Terça-feira' },
@@ -1586,6 +1946,7 @@
         const dt = new Date(y, m - 1, d + item.offset);
         const iso = dt.toISOString().slice(0, 10);
         const existing = appData.surveys.find(s => s.date === iso);
+        const existingTitle = existing ? existing.title : `Cardápio de ${item.label}`;
         const existingDishes = existing ? existing.dishes.map(dish => dish.name).join(', ') : '';
         const isAdapted = existing?.adapted ? 'checked' : '';
         return `
@@ -1597,8 +1958,11 @@
                 <span>🔄 Adaptado</span>
               </label>
             </div>
+            <input type="text" data-week-title-iso="${iso}" value="${escapeHtml(existingTitle)}"
+              placeholder="Título do dia (Ex: Cardápio de ${item.label})"
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 outline-none focus:border-emerald-600" />
             <input type="text" data-week-iso="${iso}" data-week-label="${item.label}" value="${escapeHtml(existingDishes)}"
-              placeholder="Ex: Arroz, Feijão, Carne Moída, Suco Natural"
+              placeholder="Preparações separadas por vírgula (Ex: Arroz, Feijão, Carne Moída, Suco)"
               class="week-day-field w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none focus:border-emerald-600" />
           </div>
         `;
@@ -1632,6 +1996,9 @@
         const items = input.value.split(',').map(s => s.trim()).filter(Boolean);
         if (items.length === 0) return;
 
+        const titleInput = document.querySelector(`input[data-week-title-iso="${iso}"]`);
+        const customTitle = titleInput && titleInput.value.trim() ? titleInput.value.trim() : `Cardápio de ${label}`;
+
         const adaptedCheckbox = document.querySelector(`input[data-week-adapted-iso="${iso}"]`);
         const isAdapted = adaptedCheckbox ? adaptedCheckbox.checked : false;
 
@@ -1641,7 +2008,7 @@
         const surveyObj = {
           id: existingIdx >= 0 ? appData.surveys[existingIdx].id : `surv_${iso}_${Date.now()}_${idx}`,
           date: iso,
-          title: `Cardápio de ${label}`,
+          title: customTitle,
           adapted: isAdapted,
           active: true,
           mealsCount: prevMeals || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 },
@@ -1689,75 +2056,123 @@
       }).join('');
     }
 
-    // EXPORTAÇÃO EXCEL (CSV) COM QUANTITATIVOS E STATUS DE ADAPTAÇÃO
+    // EXPORTAÇÃO EXCEL (CSV) COMPLETA E ESTRUTURADA EM 4 BLOCOS GERENCIAIS
     document.getElementById('btn-export-excel').addEventListener('click', () => {
-      const { mode, targetSurveys, filteredResponses } = getSelectedPeriodData();
-      if (targetSurveys.length === 0) return;
+      const m = computeMetrics();
+      if (m.targetSurveys.length === 0) {
+        showToast('Não há dados cadastrados neste período para exportar.', 'err');
+        return;
+      }
 
-      const rows = [[
-        'Data Cardapio', 'Dia Semana', 'Titulo', 'Cardapio Adaptado',
-        'Manha Servidas', 'Manha Repeticoes', 'Tarde Servidas', 'Tarde Repeticoes',
-        'Curso/Periodo', 'Turno Aluno', 'Preparacao', 'Nota (1 a 5)', 'Atributos', 'Mais Gostou', 'Menos Gostou'
-      ]];
+      const clean = (val) => String(val ?? '').replace(/;/g, ',').replace(/\r?\n/g, ' ');
+      const lines = [];
 
-      targetSurveys.forEach(surv => {
-        const mc = surv.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
-        const survResponses = filteredResponses.filter(r => r.surveyId === surv.id);
+      // CABEÇALHO INSTITUCIONAL
+      lines.push(['RELATORIO GERENCIAL DE ALIMENTACAO ESCOLAR - PROJETO NUTRIACAO']);
+      lines.push(['Instituicao', 'IFMS - Campus Coxim']);
+      lines.push(['Periodo Consultado', clean(m.periodLabel)]);
+      lines.push(['Filtro de Curso/Periodo', clean(m.courseFilter === 'ALL' ? 'Todos os Cursos' : m.courseFilter)]);
+      lines.push(['Data de Emissao', new Date().toLocaleDateString('pt-BR')]);
+      lines.push([]);
 
-        if (survResponses.length === 0) {
-          rows.push([
-            formatDateBR(surv.date),
-            getWeekdayShort(surv.date),
-            surv.title,
-            surv.adapted ? 'Sim' : 'Nao',
-            mc.morningServed || 0,
-            mc.morningRepeats || 0,
-            mc.afternoonServed || 0,
-            mc.afternoonRepeats || 0,
-            '', '', '(Sem avaliacoes de alunos)', '', '', '', ''
-          ]);
-        } else {
-          survResponses.forEach(r => {
-            surv.dishes.forEach(d => {
-              const rawScore = r.ratings?.[d.id];
-              const scoreLabel = rawScore === 0 ? 'Nao consumiu' : (rawScore || '');
-              rows.push([
-                formatDateBR(surv.date),
-                getWeekdayShort(surv.date),
-                surv.title,
-                surv.adapted ? 'Sim' : 'Nao',
-                mc.morningServed || 0,
-                mc.morningRepeats || 0,
-                mc.afternoonServed || 0,
-                mc.afternoonRepeats || 0,
-                r.course,
-                r.shift,
-                d.name,
-                scoreLabel,
-                (r.tags || []).join(', '),
-                (r.liked || '').replace(/;/g, ','),
-                (r.disliked || '').replace(/;/g, ',')
-              ]);
-            });
+      // BLOCO 1: RESUMO EXECUTIVO
+      lines.push(['1. RESUMO EXECUTIVO DE ACEITABILIDADE (PNAE) E PRODUCAO']);
+      lines.push(['Indicador', 'Valor', 'Referencia / Observacao']);
+      lines.push(['Total de Avaliacoes Anonimas', m.filteredResponses.length, 'Participacoes registradas no periodo']);
+      lines.push(['Indice de Satisfacao (Media 1 a 5)', m.avg.toFixed(2).replace('.', ','), 'Escala hedonica de 5 pontos']);
+      lines.push(['Indice de Aprovacao (Notas 4 e 5)', `${m.approvalPct}%`, m.approvalPct >= 85 ? 'ATENDIDO (Meta PNAE >= 85%)' : 'ABAIXO DA META PNAE (85%)']);
+      lines.push(['Indice de Indiferenca (Nota 3)', `${m.neutralPct}%`, 'Respostas neutras']);
+      lines.push(['Indice de Rejeicao (Notas 1 e 2)', `${m.rejectionPct}%`, 'Desgostei / Desgostei muito']);
+      lines.push(['Dias Servidos no Periodo', m.targetSurveys.length, `${m.adaptedDaysCount} dias com cardapio adaptado`]);
+      lines.push(['Manha - Refeicoes Servidas / Repeticoes', `${m.morningServed} / ${m.morningRepeats}`, `Subtotal Manha: ${m.morningServed + m.morningRepeats}`]);
+      lines.push(['Tarde - Refeicoes Servidas / Repeticoes', `${m.afternoonServed} / ${m.afternoonRepeats}`, `Subtotal Tarde: ${m.afternoonServed + m.afternoonRepeats}`]);
+      lines.push(['Total Geral de Refeicoes (Servidas + Repeticoes)', m.totalMealsOverall, 'Soma Manha + Tarde']);
+      lines.push([]);
+
+      // BLOCO 2: PRODUCAO DIARIA E EXECUCAO DE CARDAPIOS
+      lines.push(['2. EXECUCAO DIARIA DOS CARDAPIOS (ORIGINAL X ADAPTADO) E QUANTITATIVOS']);
+      lines.push([
+        'Data', 'Dia Semana', 'Titulo do Dia', 'Status Cardapio', 'Preparacoes Servidas',
+        'Manha Servidas', 'Manha Repeticoes', 'Tarde Servidas', 'Tarde Repeticoes', 'Total Refeicoes Dia', 'Qtd Avaliacoes Alunos'
+      ]);
+      m.targetSurveys.forEach(s => {
+        const mc = s.mealsCount || { morningServed: 0, morningRepeats: 0, afternoonServed: 0, afternoonRepeats: 0 };
+        const dayTotal = Number(mc.morningServed || 0) + Number(mc.morningRepeats || 0) + Number(mc.afternoonServed || 0) + Number(mc.afternoonRepeats || 0);
+        const dayRespCount = m.filteredResponses.filter(r => r.surveyId === s.id).length;
+        lines.push([
+          formatDateBR(s.date),
+          getWeekdayShort(s.date),
+          clean(s.title),
+          s.adapted ? 'Adaptado' : 'Original',
+          clean(s.dishes.map(d => d.name).join(' | ')),
+          mc.morningServed || 0,
+          mc.morningRepeats || 0,
+          mc.afternoonServed || 0,
+          mc.afternoonRepeats || 0,
+          dayTotal,
+          dayRespCount
+        ]);
+      });
+      lines.push([]);
+
+      // BLOCO 3: RANKING CONSOLIDADO POR PREPARACAO
+      lines.push(['3. DESEMPENHO CONSOLIDADO POR PREPARACAO']);
+      lines.push(['Posicao', 'Preparacao', 'Vezes Servida', 'Votos Validos', 'Nao Consumiram', 'Media (1 a 5)', 'Aprovacao (%)', 'Rejeicao (%)', 'Situacao PNAE']);
+      m.dishStats.forEach((d, idx) => {
+        lines.push([
+          `${idx + 1}o`,
+          clean(d.name),
+          d.daysServed,
+          d.count,
+          d.skipped,
+          d.mean.toFixed(2).replace('.', ','),
+          `${d.appRate}%`,
+          `${d.rejRate}%`,
+          d.count === 0 ? 'Sem votos' : d.appRate >= 85 ? 'Aprovado (>= 85%)' : 'Abaixo da Meta PNAE'
+        ]);
+      });
+      lines.push([]);
+
+      // BLOCO 4: BASE ANALITICA DETALHADA DAS RESPOSTAS
+      lines.push(['4. BASE ANALITICA DETALHADA DAS AVALIACOES DOS ESTUDANTES']);
+      lines.push(['Data Cardapio', 'Dia Semana', 'Status Cardapio', 'Curso / Periodo', 'Turno', 'Preparacao', 'Nota (1 a 5)', 'Atributos Sensoriais', 'O que Mais Gostou', 'Sugestao / Menos Gostou']);
+      m.targetSurveys.forEach(surv => {
+        const survResponses = m.filteredResponses.filter(r => r.surveyId === surv.id);
+        survResponses.forEach(r => {
+          surv.dishes.forEach(d => {
+            const rawScore = r.ratings?.[d.id];
+            const scoreLabel = rawScore === 0 ? 'Nao consumiu' : (rawScore || '');
+            lines.push([
+              formatDateBR(surv.date),
+              getWeekdayShort(surv.date),
+              surv.adapted ? 'Adaptado' : 'Original',
+              clean(r.course),
+              clean(r.shift),
+              clean(d.name),
+              scoreLabel,
+              clean((r.tags || []).join(', ')),
+              clean(r.liked),
+              clean(r.disliked)
+            ]);
           });
-        }
+        });
       });
 
-      const fileSuffix = mode === 'DAY'
-        ? targetSurveys[0].date
+      const fileSuffix = m.mode === 'DAY'
+        ? m.targetSurveys[0].date
         : `mes_${document.getElementById('filter-month-select').value}`;
 
-      const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+      const csv = '\uFEFF' + lines.map(r => r.join(';')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `nutriacao_ifms_coxim_${fileSuffix}.csv`;
+      a.download = `relatorio_nutriacao_ifms_coxim_${fileSuffix}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    // ALTERAÇÃO DE SENHAS (ADMINISTRADOR E CONSULTA)
+    // ALTERAÇÃO DE SENHAS
     document.getElementById('form-change-admin-pwd').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (currentUserRole !== 'ADMIN') return;

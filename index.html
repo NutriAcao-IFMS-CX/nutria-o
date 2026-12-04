@@ -721,7 +721,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm col-span-2 lg:col-span-1">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice de Rejeição</div>
           <div id="kpi-rejection" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0%</div>
-          <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Desgostei)</div>
+          <div class="text-[11px] text-slate-500 mt-1">Notas 1 e 2 (Não Gostei)</div>
         </div>
       </div>
 
@@ -1054,8 +1054,8 @@
       { score: 5, emoji: '😍', label: 'Gostei muito', color: 'border-emerald-500 bg-emerald-50 text-emerald-900' },
       { score: 4, emoji: '😊', label: 'Gostei', color: 'border-lime-500 bg-lime-50 text-lime-900' },
       { score: 3, emoji: '😐', label: 'Indiferente', color: 'border-amber-400 bg-amber-50 text-amber-900' },
-      { score: 2, emoji: '🙁', label: 'Desgostei', color: 'border-orange-500 bg-orange-50 text-orange-900' },
-      { score: 1, emoji: '😣', label: 'Desgostei muito', color: 'border-red-500 bg-red-50 text-red-900' }
+      { score: 2, emoji: '🙁', label: 'Não Gostei', color: 'border-orange-500 bg-orange-50 text-orange-900' },
+      { score: 1, emoji: '😣', label: 'Destestei', color: 'border-red-500 bg-red-50 text-red-900' }
     ];
 
     const DEFAULT_DATA = {
@@ -2621,7 +2621,7 @@
       lines.push(['Indice de Satisfacao (Media 1 a 5)', m.avg.toFixed(2).replace('.', ','), 'Escala hedonica de 5 pontos']);
       lines.push(['Indice de Aprovacao (Notas 4 e 5)', `${m.approvalPct}%`, m.approvalPct >= 85 ? 'ATENDIDO (Meta PNAE >= 85%)' : 'ABAIXO DA META PNAE (85%)']);
       lines.push(['Indice de Indiferenca (Nota 3)', `${m.neutralPct}%`, 'Respostas neutras']);
-      lines.push(['Indice de Rejeicao (Notas 1 e 2)', `${m.rejectionPct}%`, 'Desgostei / Desgostei muito']);
+      lines.push(['Indice de Rejeicao (Notas 1 e 2)', `${m.rejectionPct}%`, 'Não Gostei / Detestei']);
       lines.push(['Dias Servidos no Periodo', m.targetSurveys.length, 'Dias com cardapio cadastrado no periodo']);
       lines.push([]);
 

@@ -1151,7 +1151,7 @@
       if (!userRecord || userRecord.status !== 'ACTIVE') {
         clearSavedAuth();
         exitToStudentView(false);
-        showToast('Seu acesso foi suspenso ou removido pela Administração.', 'err');
+        showToast('Acesso suspenso ou removido. PROCURE O ADMINISTRADOR - PAULA.HOLZ@IFMS.EDU.BR', 'err');
       }
     }
 
@@ -1616,8 +1616,8 @@
         return;
       }
 
-      if (user.status === 'BLOCKED') {
-        errEl.textContent = 'Seu acesso foi bloqueado pela Administração.';
+     if (user.status === 'BLOCKED') {
+        errEl.textContent = 'Seu acesso foi bloqueado. PROCURE O ADMINISTRADOR - PAULA.HOLZ@IFMS.EDU.BR';
         errEl.classList.remove('hidden');
         return;
       }

@@ -87,13 +87,13 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN GESTÃO (ADMINISTRADOR OU CONSULTA / GESTORA DO CONTRATO) -->
+  <!-- MODAL LOGIN GESTÃO (ADMINISTRADOR, CHEFE DE COZINHA OU CONSULTA / FISCAL) -->
   <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Acesso Restrito</span>
-          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Área da Gestão</h3>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Área da Equipe & Gestão</h3>
         </div>
         <button type="button" id="close-admin-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -101,18 +101,27 @@
       </div>
       <form id="form-admin-login" autocomplete="off" class="mt-4 space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Perfil de Acesso</label>
-          <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Selecione seu Perfil</label>
+          <div class="grid grid-cols-3 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="login-role" value="ADMIN" checked class="peer sr-only" />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center text-xs font-extrabold text-slate-700 peer-checked:text-emerald-950 transition">
-                🛠️ Administrador
+              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center text-[11px] sm:text-xs font-extrabold text-slate-700 peer-checked:text-emerald-950 transition h-full flex flex-col items-center justify-center gap-1">
+                <span class="text-base">🛠️</span>
+                <span>Administrador</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="login-role" value="CHEF" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-sky-600 peer-checked:bg-sky-50 text-center text-[11px] sm:text-xs font-extrabold text-slate-700 peer-checked:text-sky-950 transition h-full flex flex-col items-center justify-center gap-1">
+                <span class="text-base">👨‍🍳</span>
+                <span>Chefe de Cozinha</span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="login-role" value="VIEWER" class="peer sr-only" />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs font-extrabold text-slate-700 peer-checked:text-amber-950 transition">
-                👁️ Consulta / Fiscal
+              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-[11px] sm:text-xs font-extrabold text-slate-700 peer-checked:text-amber-950 transition h-full flex flex-col items-center justify-center gap-1">
+                <span class="text-base">👁️</span>
+                <span>Consulta / Fiscal</span>
               </div>
             </label>
           </div>
@@ -500,7 +509,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- TELA 2: PAINEL GERENCIAL (ADMINISTRADOR OU CONSULTA / FISCAL)         -->
+  <!-- TELA 2: PAINEL GERENCIAL (ADMIN, CHEFE DE COZINHA OU CONSULTA/FISCAL)  -->
   <!-- ===================================================================== -->
   <main id="admin-view" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
 
@@ -513,22 +522,22 @@
     </div>
 
     <!-- NAVEGAÇÃO DO PAINEL -->
-    <div class="bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
+    <div id="admin-navbar" class="bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
       <div class="flex flex-wrap gap-1">
-        <button data-admin-tab="indicadores" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition">
+        <button id="tab-btn-indicadores" data-admin-tab="indicadores" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition">
           📊 Relatórios & Ranking
         </button>
-        <button data-admin-tab="cardapios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <button id="tab-btn-cardapios" data-admin-tab="cardapios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           📅 Cardápios da Semana
         </button>
-        <button data-admin-tab="comentarios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <button id="tab-btn-comentarios" data-admin-tab="comentarios" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           💬 Comentários
         </button>
         <button id="tab-btn-config" data-admin-tab="config" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-          🔒 Senhas
+          🔒 Senhas & Acessos
         </button>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div id="admin-action-buttons" class="flex flex-wrap items-center gap-2">
         <button type="button" id="btn-open-fixed-qr" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold transition flex items-center gap-1.5">
           <span>📱 QR Code Fixo do App</span>
         </button>
@@ -665,10 +674,10 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS                                      -->
+    <!-- SUB-ABA 2: GERENCIAR CARDÁPIOS (ADMIN E CHEFE DE COZINHA)           -->
     <!-- =================================================================== -->
     <section id="admin-tab-cardapios" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
-      <!-- FORMULÁRIO DE CADASTRO (APENAS ADMINISTRADOR) -->
+      <!-- FORMULÁRIO DE CADASTRO (ADMINISTRADOR E CHEFE DE COZINHA) -->
       <div id="admin-create-cardapio-box" class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
         <div>
           <h3 class="text-lg font-extrabold text-slate-800">Cadastrar Cardápio por Data</h3>
@@ -721,17 +730,52 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SUB-ABA 4: CONFIGURAÇÃO DE SENHAS (APENAS ADMINISTRADOR)            -->
+    <!-- SUB-ABA 4: SENHAS & CONTROLE DE ACESSOS (APENAS ADMINISTRADOR)      -->
     <!-- =================================================================== -->
-    <section id="admin-tab-config" class="admin-tab-panel hidden max-w-xl bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6 no-print">
+    <section id="admin-tab-config" class="admin-tab-panel hidden max-w-2xl bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6 no-print">
       <div>
-        <h3 class="text-lg font-extrabold text-slate-800">Senhas de Acesso da Gestão</h3>
-        <p class="text-xs text-slate-500">Gerencie separadamente a senha do Administrador (edição total) e da Consulta/Fiscal (somente leitura).</p>
+        <h3 class="text-lg font-extrabold text-slate-800">Senhas & Controle de Acesso dos Perfis</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Gerencie as senhas e bloqueie ou libere o acesso da Chefe de Cozinha e da Consulta/Fiscal em tempo real.</p>
       </div>
-      <form id="form-change-admin-pwd" autocomplete="off" class="space-y-4">
+
+      <!-- INTERRUPTORES DE BLOQUEIO EM TEMPO REAL -->
+      <div class="space-y-3">
+        <div class="p-4 rounded-2xl border border-sky-200 bg-sky-50/50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">👨‍🍳 Perfil Chefe de Cozinha</span>
+              <span id="status-badge-chef" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">Acesso Liberado</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Permite apenas cadastrar, editar e ocultar cardápios da semana.</p>
+          </div>
+          <button type="button" id="btn-toggle-chef-access" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
+            Bloquear Acesso
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">👁️ Perfil Consulta / Gestora do Contrato</span>
+              <span id="status-badge-viewer" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">Acesso Liberado</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Permite visualizar relatórios, comentários e exportar planilhas (somente leitura).</p>
+          </div>
+          <button type="button" id="btn-toggle-viewer-access" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
+            Bloquear Acesso
+          </button>
+        </div>
+      </div>
+
+      <!-- ALTERAÇÃO DE SENHAS -->
+      <form id="form-change-admin-pwd" autocomplete="off" class="space-y-4 pt-4 border-t border-slate-100">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nova Senha — Perfil Administrador</label>
           <input type="text" id="new-admin-pwd" autocomplete="off" placeholder="Deixe em branco para manter a atual" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nova Senha — Perfil Chefe de Cozinha</label>
+          <input type="text" id="new-chef-pwd" autocomplete="off" placeholder="Deixe em branco para manter a atual" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-600 outline-none text-sm font-semibold" />
         </div>
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nova Senha — Perfil Consulta / Gestora do Contrato</label>
@@ -924,7 +968,10 @@
 
     const DEFAULT_DATA = {
       adminPassword: 'nutri2026',
+      chefPassword: 'cozinha2026',
       viewerPassword: 'consulta2026',
+      chefEnabled: true,
+      viewerEnabled: true,
       surveys: [],
       responses: []
     };
@@ -940,7 +987,10 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+        if (!parsed.chefPassword) parsed.chefPassword = 'cozinha2026';
         if (!parsed.viewerPassword) parsed.viewerPassword = 'consulta2026';
+        if (parsed.chefEnabled === undefined) parsed.chefEnabled = true;
+        if (parsed.viewerEnabled === undefined) parsed.viewerEnabled = true;
         return parsed;
       } catch {
         return structuredClone(DEFAULT_DATA);
@@ -969,6 +1019,16 @@
       label.textContent = text;
     }
 
+    function forceLogoutIfRevoked() {
+      if (currentUserRole === 'CHEF' && appData.chefEnabled === false) {
+        exitToStudentView();
+        showToast('Seu acesso como Chefe de Cozinha foi bloqueado pelo Administrador.', 'err');
+      } else if (currentUserRole === 'VIEWER' && appData.viewerEnabled === false) {
+        exitToStudentView();
+        showToast('Seu acesso de Consulta foi bloqueado pelo Administrador.', 'err');
+      }
+    }
+
     async function initFirebase() {
       try {
         const app = initializeApp(firebaseConfig);
@@ -986,11 +1046,15 @@
               const cloud = snap.data();
               appData = {
                 adminPassword: cloud.adminPassword || 'nutri2026',
+                chefPassword: cloud.chefPassword || 'cozinha2026',
                 viewerPassword: cloud.viewerPassword || 'consulta2026',
+                chefEnabled: cloud.chefEnabled !== false,
+                viewerEnabled: cloud.viewerEnabled !== false,
                 surveys: Array.isArray(cloud.surveys) ? cloud.surveys : [],
                 responses: Array.isArray(cloud.responses) ? cloud.responses : []
               };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+              forceLogoutIfRevoked();
               renderStudentView();
               if (!document.getElementById('admin-view').classList.contains('hidden')) {
                 renderAdminPanel();
@@ -1014,7 +1078,7 @@
       el.className = `${type === 'err' ? 'bg-red-600' : 'bg-emerald-800'} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold pointer-events-auto transition-all`;
       el.textContent = msg;
       document.getElementById('toast-container').appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
     }
 
     function getWeekdayShort(isoDate) {
@@ -1199,7 +1263,7 @@
       renderStudentView();
     });
 
-    // ÁREA DA GESTÃO
+    // ÁREA DA GESTÃO & LOGIN POR PERFIL
     document.getElementById('btn-open-admin').addEventListener('click', () => {
       const pwdInput = document.getElementById('admin-password-input');
       pwdInput.value = '';
@@ -1217,54 +1281,79 @@
       e.preventDefault();
       const role = document.querySelector('input[name="login-role"]:checked')?.value || 'ADMIN';
       const pwd = document.getElementById('admin-password-input').value.trim();
+      const errEl = document.getElementById('admin-login-error');
+
+      if (role === 'CHEF' && appData.chefEnabled === false) {
+        errEl.textContent = 'Acesso temporariamente bloqueado pelo Administrador.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (role === 'VIEWER' && appData.viewerEnabled === false) {
+        errEl.textContent = 'Acesso temporariamente bloqueado pelo Administrador.';
+        errEl.classList.remove('hidden');
+        return;
+      }
 
       const expectedPwd = role === 'ADMIN'
         ? (appData.adminPassword || 'nutri2026')
-        : (appData.viewerPassword || 'consulta2026');
+        : role === 'CHEF'
+          ? (appData.chefPassword || 'cozinha2026')
+          : (appData.viewerPassword || 'consulta2026');
 
       if (pwd !== expectedPwd) {
-        document.getElementById('admin-login-error').classList.remove('hidden');
+        errEl.textContent = 'Senha incorreta para o perfil selecionado.';
+        errEl.classList.remove('hidden');
         return;
       }
 
       currentUserRole = role;
-      document.getElementById('admin-login-error').classList.add('hidden');
+      errEl.classList.add('hidden');
       document.getElementById('admin-password-input').value = '';
       document.getElementById('admin-login-modal').classList.add('hidden');
       openAdminPanel();
     });
 
+    function canManageMenus() {
+      return currentUserRole === 'ADMIN' || currentUserRole === 'CHEF';
+    }
+
     function openAdminPanel() {
+      const isAdmin = currentUserRole === 'ADMIN';
+      const isChef = currentUserRole === 'CHEF';
       const isViewer = currentUserRole === 'VIEWER';
 
       const roleBadge = document.getElementById('role-badge');
       const roleDesc = document.getElementById('role-desc');
-      if (isViewer) {
+
+      if (isChef) {
+        roleBadge.className = 'px-2.5 py-1 rounded-lg bg-sky-100 text-sky-950 font-extrabold';
+        roleBadge.textContent = '👨‍🍳 Perfil Chefe de Cozinha';
+        roleDesc.textContent = 'Acesso exclusivo para cadastrar e gerenciar os cardápios da semana.';
+      } else if (isViewer) {
         roleBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-extrabold';
         roleBadge.textContent = '👁️ Perfil Consulta / Gestora do Contrato (Somente Leitura)';
         roleDesc.textContent = 'Visualização de relatórios, avaliações e exportação sem alteração de dados.';
       } else {
         roleBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold';
         roleBadge.textContent = '🛠️ Perfil Administrador';
-        roleDesc.textContent = 'Acesso completo para cadastrar/editar cardápios e gerenciar senhas.';
+        roleDesc.textContent = 'Acesso completo para cadastrar cardápios, visualizar relatórios e controlar acessos.';
       }
 
-      document.getElementById('tab-btn-config').classList.toggle('hidden', isViewer);
-      document.getElementById('admin-create-cardapio-box').classList.toggle('hidden', isViewer);
+      // Controle de abas e botões por perfil
+      document.getElementById('tab-btn-indicadores').classList.toggle('hidden', isChef);
+      document.getElementById('tab-btn-comentarios').classList.toggle('hidden', isChef);
+      document.getElementById('tab-btn-config').classList.toggle('hidden', !isAdmin);
+      document.getElementById('admin-action-buttons').classList.toggle('hidden', isChef);
+
+      document.getElementById('admin-create-cardapio-box').classList.toggle('hidden', !canManageMenus());
       const listBox = document.getElementById('admin-list-cardapios-box');
-      listBox.className = isViewer
+      listBox.className = !canManageMenus()
         ? 'lg:col-span-12 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4'
         : 'lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4';
 
-      document.querySelectorAll('.admin-tab-btn').forEach(b => {
-        const active = b.dataset.adminTab === 'indicadores';
-        b.className = active
-          ? 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition'
-          : 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
-      });
-      document.querySelectorAll('.admin-tab-panel').forEach(p => {
-        p.classList.toggle('hidden', p.id !== 'admin-tab-indicadores');
-      });
+      // Aba inicial: Chefe de Cozinha cai direto em "Cardápios da Semana"; Admin/Consulta em "Relatórios"
+      const initialTab = isChef ? 'cardapios' : 'indicadores';
+      activateAdminTab(initialTab);
 
       document.getElementById('student-view').classList.add('hidden');
       document.getElementById('admin-view').classList.remove('hidden');
@@ -1273,7 +1362,22 @@
       renderAdminPanel();
     }
 
-    document.getElementById('btn-switch-student').addEventListener('click', () => {
+    function activateAdminTab(target) {
+      if (target === 'config' && currentUserRole !== 'ADMIN') return;
+      if (currentUserRole === 'CHEF' && target !== 'cardapios') return;
+
+      document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        const active = b.dataset.adminTab === target;
+        b.className = active
+          ? 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition'
+          : 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+      });
+      document.querySelectorAll('.admin-tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `admin-tab-${target}`);
+      });
+    }
+
+    function exitToStudentView() {
       currentUserRole = null;
       document.getElementById('admin-view').classList.add('hidden');
       document.getElementById('student-view').classList.remove('hidden');
@@ -1282,22 +1386,12 @@
       document.getElementById('student-thankyou').classList.add('hidden');
       document.getElementById('student-form').classList.remove('hidden');
       renderStudentView();
-    });
+    }
+
+    document.getElementById('btn-switch-student').addEventListener('click', exitToStudentView);
 
     document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.adminTab;
-        if (target === 'config' && currentUserRole === 'VIEWER') return;
-        document.querySelectorAll('.admin-tab-btn').forEach(b => {
-          const active = b.dataset.adminTab === target;
-          b.className = active
-            ? 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 transition'
-            : 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
-        });
-        document.querySelectorAll('.admin-tab-panel').forEach(p => {
-          p.classList.toggle('hidden', p.id !== `admin-tab-${target}`);
-        });
-      });
+      btn.addEventListener('click', () => activateAdminTab(btn.dataset.adminTab));
     });
 
     // QR CODE FIXO & IMPRESSÃO SEPARADA DO RELATÓRIO OFICIAL
@@ -1327,6 +1421,54 @@
       const appUrl = window.location.origin + window.location.pathname;
       navigator.clipboard?.writeText(appUrl);
       showToast('Link fixo do aplicativo copiado!');
+    });
+
+    // CONTROLE DE ACESSO DOS PERFIS (BLOQUEAR / LIBERAR)
+    function renderAccessControlUI() {
+      const chefEnabled = appData.chefEnabled !== false;
+      const viewerEnabled = appData.viewerEnabled !== false;
+
+      const chefBadge = document.getElementById('status-badge-chef');
+      const chefBtn = document.getElementById('btn-toggle-chef-access');
+      if (chefBadge && chefBtn) {
+        chefBadge.className = chefEnabled
+          ? 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-extrabold'
+          : 'px-2 py-0.5 rounded-md bg-red-100 text-red-900 text-[11px] font-extrabold';
+        chefBadge.textContent = chefEnabled ? 'Acesso Liberado' : 'Acesso Bloqueado';
+        chefBtn.className = chefEnabled
+          ? 'px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition'
+          : 'px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition';
+        chefBtn.textContent = chefEnabled ? 'Bloquear Acesso' : 'Liberar Acesso';
+      }
+
+      const viewerBadge = document.getElementById('status-badge-viewer');
+      const viewerBtn = document.getElementById('btn-toggle-viewer-access');
+      if (viewerBadge && viewerBtn) {
+        viewerBadge.className = viewerEnabled
+          ? 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-extrabold'
+          : 'px-2 py-0.5 rounded-md bg-red-100 text-red-900 text-[11px] font-extrabold';
+        viewerBadge.textContent = viewerEnabled ? 'Acesso Liberado' : 'Acesso Bloqueado';
+        viewerBtn.className = viewerEnabled
+          ? 'px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition'
+          : 'px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition';
+        viewerBtn.textContent = viewerEnabled ? 'Bloquear Acesso' : 'Liberar Acesso';
+      }
+    }
+
+    document.getElementById('btn-toggle-chef-access').addEventListener('click', async () => {
+      if (currentUserRole !== 'ADMIN') return;
+      appData.chefEnabled = appData.chefEnabled === false ? true : false;
+      await saveAllData();
+      renderAccessControlUI();
+      showToast(appData.chefEnabled ? 'Acesso da Chefe de Cozinha liberado!' : 'Acesso da Chefe de Cozinha bloqueado!');
+    });
+
+    document.getElementById('btn-toggle-viewer-access').addEventListener('click', async () => {
+      if (currentUserRole !== 'ADMIN') return;
+      appData.viewerEnabled = appData.viewerEnabled === false ? true : false;
+      await saveAllData();
+      renderAccessControlUI();
+      showToast(appData.viewerEnabled ? 'Acesso de Consulta liberado!' : 'Acesso de Consulta bloqueado!');
     });
 
     // PAINEL GERENCIAL: RELATÓRIOS POR DIA OU POR MÊS
@@ -1362,6 +1504,7 @@
       renderKPIsAndRanking();
       renderSurveysList();
       renderCommentsList();
+      renderAccessControlUI();
     }
 
     function syncFilterModeVisibility() {
@@ -1653,7 +1796,8 @@
     function renderSurveysList() {
       const container = document.getElementById('surveys-list-container');
       const sorted = [...appData.surveys].sort((a, b) => b.date.localeCompare(a.date));
-      const isAdmin = currentUserRole === 'ADMIN';
+      const allowedEdit = canManageMenus();
+      const isChef = currentUserRole === 'CHEF';
 
       if (sorted.length === 0) {
         container.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">Nenhum cardápio cadastrado ainda.</p>';
@@ -1674,12 +1818,13 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-lg bg-emerald-800 text-white text-xs font-extrabold">${getWeekdayShort(s.date)} • ${formatDateBR(s.date)}</span>
                   <span class="font-extrabold text-sm text-slate-900">${escapeHtml(s.title)}</span>
+                  <span class="px-2 py-0.5 rounded-md ${isActive ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-700'} text-[10px] font-bold">${isActive ? 'Visível para alunos' : 'Oculto'}</span>
                 </div>
                 <div class="text-xs text-slate-600 mt-1.5">
                   <strong>Preparações:</strong> ${s.dishes.map(d => escapeHtml(d.name)).join(' • ')}
                 </div>
               </div>
-              ${isAdmin ? `
+              ${allowedEdit ? `
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button type="button" onclick="openEditSurveyModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold transition">
                     ✏️ Editar Cardápio
@@ -1694,10 +1839,12 @@
               ` : ''}
             </div>
 
-            <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-              <span>☀️ Manhã: <strong>${mVotes}</strong> • 🌤️ Tarde: <strong>${aVotes}</strong> • 🌙 Noite: <strong>${nVotes}</strong></span>
-              <span class="font-extrabold text-emerald-900">Total: ${dayResps.length} avaliações</span>
-            </div>
+            ${!isChef ? `
+              <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                <span>☀️ Manhã: <strong>${mVotes}</strong> • 🌤️ Tarde: <strong>${aVotes}</strong> • 🌙 Noite: <strong>${nVotes}</strong></span>
+                <span class="font-extrabold text-emerald-900">Total: ${dayResps.length} avaliações</span>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -1724,7 +1871,7 @@
     }
 
     window.openEditSurveyModal = function(surveyId) {
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       const s = appData.surveys.find(item => item.id === surveyId);
       if (!s) return;
 
@@ -1748,7 +1895,7 @@
 
     document.getElementById('form-edit-survey').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       const id = document.getElementById('edit-survey-id').value;
       const s = appData.surveys.find(item => item.id === id);
       if (!s) return;
@@ -1777,7 +1924,7 @@
     });
 
     window.toggleSurveyActive = async function(id) {
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       const s = appData.surveys.find(item => item.id === id);
       if (!s) return;
       s.active = s.active === false ? true : false;
@@ -1786,7 +1933,7 @@
     };
 
     window.deleteSurvey = async function(id) {
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       if (!confirm('Deseja excluir o cardápio desta data?')) return;
       appData.surveys = appData.surveys.filter(s => s.id !== id);
       await saveAllData();
@@ -1797,7 +1944,7 @@
     // CADASTRO INDIVIDUAL POR DATA
     document.getElementById('form-new-survey').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       const date = document.getElementById('new-survey-date').value;
       const title = document.getElementById('new-survey-title').value.trim();
       const lines = document.getElementById('new-survey-dishes').value.split('\n').map(l => l.trim()).filter(Boolean);
@@ -1865,7 +2012,7 @@
     }
 
     document.getElementById('btn-open-week-modal').addEventListener('click', () => {
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       const today = new Date();
       const day = today.getDay();
       const diffToMonday = day === 0 ? 1 : (1 - day);
@@ -1881,7 +2028,7 @@
 
     document.getElementById('form-week-bulk').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (currentUserRole !== 'ADMIN') return;
+      if (!canManageMenus()) return;
       const fields = document.querySelectorAll('.week-day-field');
       let savedCount = 0;
 
@@ -2116,18 +2263,21 @@
       e.preventDefault();
       if (currentUserRole !== 'ADMIN') return;
       const newAdminPwd = document.getElementById('new-admin-pwd').value.trim();
+      const newChefPwd = document.getElementById('new-chef-pwd').value.trim();
       const newViewerPwd = document.getElementById('new-viewer-pwd').value.trim();
 
-      if (!newAdminPwd && !newViewerPwd) {
+      if (!newAdminPwd && !newChefPwd && !newViewerPwd) {
         showToast('Digite pelo menos uma nova senha.', 'err');
         return;
       }
 
       if (newAdminPwd) appData.adminPassword = newAdminPwd;
+      if (newChefPwd) appData.chefPassword = newChefPwd;
       if (newViewerPwd) appData.viewerPassword = newViewerPwd;
 
       await saveAllData();
       document.getElementById('new-admin-pwd').value = '';
+      document.getElementById('new-chef-pwd').value = '';
       document.getElementById('new-viewer-pwd').value = '';
       showToast('Senhas atualizadas com sucesso!');
     });
